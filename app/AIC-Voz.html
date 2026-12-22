@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIC Boost · Voz local</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091017;color:#f2f7fb;font:15px/1.5 'Segoe UI',system-ui,sans-serif;color-scheme:dark}main{max-width:1000px;padding:26px 20px 55px;margin:auto}header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{font-size:19px;font-weight:700;border-bottom:1px solid #233340;padding:0 0 20px;margin-bottom:26px}header small{margin-left:auto}small,legend{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#68f1cd;font-weight:700}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(27px,5vw,38px);letter-spacing:-1px;line-height:1.16}h2{font-size:19px}p,label{color:#aec2d2}section,.tile{background:#101a24;border:1px solid #233340;border-radius:16px;padding:20px;margin:16px 0}input,select,textarea,button{font:inherit;color:inherit;border:1px solid #304352;background:#091017;border-radius:9px;padding:11px;width:100%;margin-top:6px}button{cursor:pointer;background:#1a2a36;border:0;padding:12px 17px;width:auto;font-weight:650;font-size:14px}button:hover{background:#274052}.primary{color:#071b19;background:#68f1cd}.primary:hover{background:#a6ffe6}button:disabled{opacity:.46;cursor:default}button.danger{color:#ffc580}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.grid>*{min-width:0}label{font-size:14px}output{display:block;font-size:26px;font-weight:650;overflow-wrap:anywhere}.tile{padding:15px;margin:5px 0}.scroller{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:11px;border-bottom:1px solid #233340}th{font-weight:500;color:#aec2d2}td:first-child,th:first-child{text-align:left}td button{margin:0;padding:7px 11px}#note{display:block;color:#d0fd71;font-size:14px;margin:10px 0 0;overflow-wrap:anywhere}textarea{font:13px/1.4 monospace;min-height:100px;resize:vertical}audio{width:100%;margin-top:13px}ol{padding-left:20px}input:focus,button:focus-visible,textarea:focus,select:focus{outline:2px solid #68f1cd}footer{color:#91a6b8;margin:16px 0;font-size:13px}@media(max-width:695px){.grid{grid-template-columns:1fr 1fr}main{padding:16px 12px}section{padding:14px}.tile{padding:10px}small{font-size:11px}.row{gap:8px}}
+</style>
+<main><header><svg aria-hidden="true" width="38" height="36" viewBox="0 0 40 36"><path d="M15 3A15 15 0 1 0 34 22Q8 30 15 3Z" fill="#68f1cd"/><path d="M1 25L39 10" stroke="#091017" stroke-width="5"/><path d="M1 25L39 10" stroke="#68f1cd" stroke-width="2"/><circle cx="31" cy="7" r="2.5" fill="#d0fd71"/></svg>AIC Boost <small>Voz local</small></header>
+<h1>Conversa em dupla</h1>
+<p>Para dois PCs na mesma rede. Abra o painel nos dois, use fones e troque os códigos por um canal privado. Eles podem conter endereços de rede. Nenhum servidor de salas é usado.</p>
+<section><small>01 · Preparar</small><h2>Quem começa a conversa?</h2>
+<p>Quem inicia cria um convite. Quem recebe cola esse convite abaixo e escolhe Responder. O navegador vai pedir acesso ao microfone.</p>
+<label>Código que você recebeu<textarea id="incoming" placeholder="Cole aqui o convite ou a resposta" spellcheck="false" maxlength="65536"></textarea></label>
+<div class="row"><button class="primary" id="offer">Criar convite</button><button id="answer">Responder</button><button id="accept" disabled>Confirmar resposta</button></div></section>
+<section><small>02 · Trocar códigos</small><h2>Seu código</h2><p id="step">Depois de gerar, envie apenas à pessoa com quem quer falar.</p>
+<textarea id="outgoing" aria-label="Seu código" readonly placeholder="O código vai aparecer aqui"></textarea><div class="row"><button id="copy" disabled>Copiar código</button></div></section>
+<section><small>03 · Áudio</small><output id="note" role="status">Microfone desligado</output>
+<audio id="remote" autoplay controls></audio><div class="row"><button id="mute" disabled>Silenciar microfone</button><button id="end" disabled class="danger">Encerrar</button></div></section>
+<footer>Se a rede bloquear a conversa, encerre e tente novamente em uma rede local de confiança. A conexão depende do navegador e da comunicação direta entre os PCs. Não há gravação, lista de amigos ou associação com partidas.</footer></main>
+<script>
+'use strict'
+const $=s=>document.getElementById(s),note=v=>$('note').textContent=v,step=$('step').textContent
+let local=null,call=null,seq=0
+function stop(msg='Chamada encerrada. Microfone desligado.'){
+ ++seq;if(call){call.onconnectionstatechange=null;call.close()}call=null
+ if(local)local.getTracks().forEach(t=>t.stop());local=null
+ $('remote').srcObject=null;$('outgoing').value=$('incoming').value=''
+ for(const id of ['accept','end','copy','mute'])$(id).disabled=true
+ for(const id of ['answer','offer'])$(id).disabled=false
+ $('mute').textContent='Silenciar microfone';$('step').textContent=step;note(msg)
+}
+function incoming(type){
+ const raw=$('incoming').value.trim()
+ if(raw.length>65536)throw Error()
+ const d=JSON.parse(raw)
+ if(d.type!==type||typeof d.sdp!=='string'||!d.sdp.startsWith('v=0')||!/^m=audio /m.test(d.sdp)||d.sdp.match(/^m=/gm).length!==1)throw Error()
+ return {type,sdp:d.sdp}
+}
+function gathered(pc){
+ if(pc.iceGatheringState==='complete')return Promise.resolve()
+ return new Promise(done=>{
+ const finish=()=>{clearTimeout(timeout);pc.removeEventListener('icegatheringstatechange',check);done()}
+ const check=()=>{if(pc.iceGatheringState==='complete')finish()}
+ const timeout=setTimeout(finish,6000)
+ pc.addEventListener('icegatheringstatechange',check);check()
+ })
+}
+async function start(answering){
+ let d
+ if(answering)try{d=incoming('offer')}catch{note('Convite inválido. Confira o código recebido.');return}
+ const id=++seq
+ $('end').disabled=false;$('answer').disabled=$('offer').disabled=true;note('Aguardando permissão do microfone…')
+ try{
+ const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false})
+ if(id!==seq){stream.getTracks().forEach(t=>t.stop());return}
+ local=stream
+ const pc=call=new RTCPeerConnection({iceServers:[]})
+ $('mute').disabled=false
+ stream.getAudioTracks().forEach(t=>pc.addTrack(t,stream))
+ pc.ontrack=e=>{if(call===pc)$('remote').srcObject=e.streams[0]||new MediaStream([e.track])}
+ pc.onconnectionstatechange=()=>{
+ if(pc!==call)return
+ const state=pc.connectionState
+ if(state==='failed'||state==='closed')return stop('Conexão encerrada. Verifique se os PCs estão na mesma rede.')
+ if(state==='connected'){note('Conectado. Se necessário, pressione reproduzir no controle de áudio.');$('accept').disabled=true}
+ if(state==='disconnected')note('Conexão interrompida. Verificando a rede…')
+ }
+ if(answering)await pc.setRemoteDescription(d)
+ await pc.setLocalDescription(answering?await pc.createAnswer():await pc.createOffer());await gathered(pc)
+ if(id!==seq)return
+ $('outgoing').value=JSON.stringify(pc.localDescription);$('copy').disabled=false;$('accept').disabled=answering
+ $('step').textContent=answering?'Envie esta resposta para quem criou o convite.':'Envie o convite. Cole a resposta no primeiro campo e pressione Confirmar resposta.'
+ if(pc.connectionState!=='connected')note('Microfone em uso. Aguardando a outra pessoa.')
+ }catch{if(id===seq)stop('Não foi possível iniciar. Verifique o microfone, a permissão e o código.')}
+}
+$('offer').onclick=()=>start(false);$('answer').onclick=()=>start(true)
+$('accept').onclick=async()=>{const pc=call;try{await pc.setRemoteDescription(incoming('answer'));if(pc===call){$('accept').disabled=true;if(pc.connectionState!=='connected')note('Conectando…')}}catch{if(pc===call)note('Resposta inválida. Verifique o código.')}}
+$('mute').onclick=()=>{const t=local.getAudioTracks()[0];t.enabled=!t.enabled;$('mute').textContent=t.enabled?'Silenciar microfone':'Reativar microfone'}
+$('end').onclick=()=>stop()
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('outgoing').value);$('step').textContent='Código copiado. Compartilhe-o em privado.'}catch{$('outgoing').select();$('step').textContent='Código selecionado. Use Ctrl + C.'}}
+addEventListener('pagehide',()=>stop())
+</script></html>

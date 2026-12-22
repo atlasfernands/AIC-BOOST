@@ -1,0 +1,4 @@
+#include "view.hpp"
+#include <cassert>
+#include <iostream>
+int main(){using namespace aic; Inventory inv; Path root=fs::absolute("PointBlank"); for(auto n:{"NPort_Scene","NPort_SubData","NPort","NPort_Textures","NPort_Col_Hero","NPort_Col","NPort_Environment","NPort_TabMinimap"}) inv.files.push_back({root/"Pack"/(string(n)+".i3Pack"),64*MiB,0}); auto s=nportPlan(inv,root); assert(s.size()==33); auto p=makePlan(inv,96*MiB,&s); assert(p.bytes==43011967 && p.count==8); Model m; m.inv=make_shared<Inventory>(inv); m.mode=3;m.selection=s;m.ram={8*GiB,4*GiB};m.replan();assert(m.plan.bytes==43011967);m.ram={8*GiB,1*GiB};m.replan();assert(m.plan.bytes==0);inv.files[0].size=1;assert(nportPlan(inv,root).empty());inv.files[0].size=64*MiB;inv.files.push_back(inv.files[0]);assert(nportPlan(inv,root).empty());std::cout<<"FastMap: 6 verificacoes OK\n";}

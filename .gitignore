@@ -1,0 +1,17 @@
+app/out/
+stage/
+*.exe
+*.dll
+*.msi
+*.o
+*.ovpn
+*.key
+*.p12
+*.pem
+*.etl
+*.log
+.env
+terceiros/*.tar.gz
+terceiros/sdk/
+terceiros/openvpn-*/
+terceiros/openssl-*/

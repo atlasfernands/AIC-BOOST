@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const page=fs.readFileSync(__dirname+'/Cadencia.html','utf8'),elems={};
+const script=page.split('<script>')[1].split('</script>')[0];
+const sandbox={document:{getElementById(id){return elems[id]??={dataset:{},value:''};}}};
+vm.runInNewContext(script,sandbox);
+const {calc}=sandbox;
+assert.equal(calc(21,2).rpm,600);assert.equal(calc(21,2).ms,100);assert.equal(calc(21,0,30,270,120,true).rpm,600);
+for(const a of [[0,1],[1,1],[2,-1],[2,NaN],[2,0],[3,0,0,1,0,true],[2,0,30,12,50,true],[2,0,.5,14,60,true]])assert.equal(calc(...a),null);
+elems.sample.onclick();assert.equal(elems.Arpm.textContent,'600,0');assert.match(elems.change.textContent,/0,50%/);
+elems.unit.value='f';elems.unit.onchange();assert.match(elems.note.textContent,/sobrepõem/);
+elems.clear.onclick();assert.equal(elems.Brpm.textContent,'—');
+console.log('Cadência • cálculo, entradas inválidas, comparação e limpeza OK');

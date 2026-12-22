@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIC Boost · Arena</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091017;color:#f2f7fb;font:15px/1.5 'Segoe UI',system-ui,sans-serif;color-scheme:dark}main{max-width:1000px;padding:26px 20px 55px;margin:auto}header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{font-size:19px;font-weight:700;border-bottom:1px solid #233340;padding:0 0 20px;margin-bottom:26px}header small{margin-left:auto}small,legend{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#68f1cd;font-weight:700}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(27px,5vw,38px);letter-spacing:-1px;line-height:1.16}h2{font-size:19px}p,label{color:#aec2d2}section,.tile{background:#101a24;border:1px solid #233340;border-radius:16px;padding:20px;margin:16px 0}input,select,textarea,button{font:inherit;color:inherit;border:1px solid #304352;background:#091017;border-radius:9px;padding:11px;width:100%;margin-top:6px}button{cursor:pointer;background:#1a2a36;border:0;padding:12px 17px;width:auto;font-weight:650;font-size:14px}button:hover{background:#274052}.primary{color:#071b19;background:#68f1cd}.primary:hover{background:#a6ffe6}button:disabled{opacity:.46;cursor:default}button.danger{color:#ffc580}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.grid>*{min-width:0}label{font-size:14px}output{display:block;font-size:26px;font-weight:650;overflow-wrap:anywhere}.tile{padding:15px;margin:5px 0}.scroller{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:11px;border-bottom:1px solid #233340}th{font-weight:500;color:#aec2d2}td:first-child,th:first-child{text-align:left}td button{margin:0;padding:7px 11px}#note{display:block;color:#d0fd71;font-size:14px;margin:10px 0 0;overflow-wrap:anywhere}textarea{font:13px/1.4 monospace;min-height:100px;resize:vertical}audio{width:100%;margin-top:13px}ol{padding-left:20px}input:focus,button:focus-visible,textarea:focus,select:focus{outline:2px solid #68f1cd}footer{color:#91a6b8;margin:16px 0;font-size:13px}@media(max-width:695px){.grid{grid-template-columns:1fr 1fr}main{padding:16px 12px}section{padding:14px}.tile{padding:10px}small{font-size:11px}.row{gap:8px}}
+</style>
+<main><header><svg aria-hidden="true" width="38" height="36" viewBox="0 0 40 36"><path d="M15 3A15 15 0 1 0 34 22Q8 30 15 3Z" fill="#68f1cd"/><path d="M1 25L39 10" stroke="#091017" stroke-width="5"/><path d="M1 25L39 10" stroke="#68f1cd" stroke-width="2"/><circle cx="31" cy="7" r="2.5" fill="#d0fd71"/></svg>AIC Boost <small>Arena</small></header>
+<h1>Diário de partidas</h1><p>Registre seus resultados depois de jogar. Os números ficam neste navegador.</p>
+<div class="grid"><div class="tile"><small>Partidas</small><output id="games">0</output></div><div class="tile"><small>Vitórias</small><output id="wins">—</output></div><div class="tile"><small>K/D</small><output id="kd">—</output></div><div class="tile"><small>Headshots</small><output id="hs">—</output></div></div>
+<section><h2>Nova partida</h2><form id="entry"><div class="grid">
+<label>Jogador<input name="player" required maxlength="32" autocomplete="off" placeholder="Apelido"></label>
+<label>Mapa<input name="map" required maxlength="42" placeholder="Nome do mapa"></label>
+<label>Perfil<select name="profile"><option>Original</option><option>A</option><option>B</option><option>C</option></select></label>
+<label>Resultado<select name="result"><option>Vitória</option><option>Derrota</option><option>Empate</option></select></label>
+<label>Abates<input name="kills" type="number" min="0" max="9999" required></label><label>Mortes<input name="deaths" type="number" min="0" max="9999" required></label>
+<label>Na cabeça<input name="head" type="number" min="0" max="9999" required></label><label>FPS médio<input name="frames" type="number" min="1" max="9999" step="0.1" placeholder="Opcional"></label></div>
+<div class="row" style="margin-top:12px"><button class="primary">Salvar partida</button><button type="button" id="export">Exportar JSON</button><button type="button" id="import">Importar JSON</button><input hidden type="file" id="pick" accept=".json"></div>
+<output id="note" role="status"></output></form></section>
+<section><h2>Classificação local</h2><p>Ordenada pelo total de abates. K/D fica em branco quando não houve mortes.</p><div class="scroller"><table><thead><tr><th>Jogador</th><th>Partidas</th><th>Abates</th><th>Mortes</th><th>K/D</th><th>Vitórias</th></tr></thead><tbody id="score"></tbody></table></div></section>
+<section><h2>Histórico</h2><div class="scroller"><table><thead><tr><th>Data</th><th>Jogador</th><th>Mapa</th><th>Perfil</th><th>Resultado</th><th>K / D</th><th>HS</th><th>FPS</th><th></th></tr></thead><tbody id="log"></tbody></table></div></section>
+<footer>AIC Boost 0.4.0 · Faça uma cópia antes de limpar os dados do navegador ou mudar o local de instalação.</footer></main>
+<script>
+'use strict'
+const $=s=>document.getElementById(s),key='aic.arena.v04',form=$('entry'),note=t=>$('note').textContent=t
+let records=[]
+function clean(r){
+ const {player,map,profile,result,kills,deaths,head,frames,date}=r
+ if(![player,map].every(v=>typeof v==='string'&&v.trim()&&v.length<=42)||player.length>32||
+ !['Original','A','B','C'].includes(profile)||!['Vitória','Derrota','Empate'].includes(result)||
+ ![kills,deaths,head].every(n=>Number.isInteger(n)&&n>=0&&n<=9999)||head>kills||
+ !(frames===null||Number.isFinite(frames)&&frames>0&&frames<=9999)||!Number.isSafeInteger(date)||date<0||date>8640000000000000)throw Error('Dados inválidos. Headshots não podem superar os abates.')
+ return {player:player.trim(),map:map.trim(),profile,result,kills,deaths,head,frames,date}
+}
+function parse(s){const a=JSON.parse(s);if(!Array.isArray(a)||a.length>5000)throw Error('Formato incompatível');return a.map(clean)}
+function row(id,cells){const r=$(id).insertRow();for(const v of cells){const c=r.insertCell();if(v instanceof Node)c.append(v);else c.textContent=v}}
+const pct=(v,t)=>t?Math.round(v*100/t)+'%':'—',kd=x=>x.d?(x.k/x.d).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'
+function render(){
+ for(const s of ['score','log'])$(s).replaceChildren()
+ const blank=()=>({n:0,k:0,d:0,h:0,w:0}),total=blank(),by=new Map()
+ records.forEach((r,i)=>{
+ if(!by.has(r.player))by.set(r.player,blank())
+ for(const v of [total,by.get(r.player)]){v.n++;v.k+=r.kills;v.d+=r.deaths;v.h+=r.head;v.w+=Number(r.result==='Vitória')}
+ const b=document.createElement('button');b.className='danger';b.textContent='Excluir';b.onclick=()=>{if(confirm('Excluir esta partida?'))save(records.filter((_,j)=>i!==j))}
+ row('log',[new Date(r.date).toLocaleDateString('pt-BR'),r.player,r.map,r.profile,r.result,r.kills+' / '+r.deaths,r.head,r.frames??'—',b])
+ })
+ for(const [p,v] of [...by].sort((a,b)=>b[1].k-a[1].k))row('score',[p,v.n,v.k,v.d,kd(v),pct(v.w,v.n)])
+ $('games').textContent=total.n;$('wins').textContent=pct(total.w,total.n);$('kd').textContent=kd(total);$('hs').textContent=pct(total.h,total.k)
+ if(!total.n){row('score',['Sem registros']);row('log',['Salve uma partida para começar.'])}
+}
+function save(next){if(next.length>5000){note('Limite de 5.000 partidas. Exporte uma cópia.');return false}
+ records=next;render();try{localStorage.setItem(key,JSON.stringify(records));note('Histórico salvo neste navegador.')}catch{note('Dados só nesta aba. Exporte o JSON antes de sair.')}return true}
+form.onsubmit=e=>{e.preventDefault();const r=Object.fromEntries(new FormData(form));for(const k of ['kills','deaths','head','frames'])r[k]=r[k]===''?null:Number(r[k]);r.date=Date.now()
+ try{if(save([clean(r),...records]))for(const k of ['kills','deaths','head','frames'])form.elements[k].value=''}catch(e){note(e.message)}}
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}));a.download='AIC-Arena.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('import').onclick=()=>$('pick').click()
+$('pick').onchange=async()=>{const el=$('pick'),f=el.files[0];if(!f)return;el.value='';try{if(f.size>3000000)throw Error();const next=parse(await f.text());if(confirm('Substituir o histórico atual por '+next.length+' partidas?'))save(next)}catch{note('Arquivo inválido. Histórico preservado.')}}
+try{records=parse(localStorage.getItem(key)||'[]')}catch{note('Armazenamento indisponível ou inválido. Use a exportação local.')}render()
+</script></html>

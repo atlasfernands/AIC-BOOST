@@ -1,0 +1,241 @@
+AIC BOOST   •   0.6.0   •   Windows 10/11 x64
+Laboratório   /   20 de dezembro de 2026
+
+INSTALAÇÃO
+
+Feche a versão portátil, o jogo e o launcher. Execute o MSI e aprove a
+instalação no Windows se reconhecer a origem. Procure AIC Boost no menu
+Iniciar ou na área de trabalho. O painel não pede uma conta. Clique em
+Autoteste antes de começar. O MSI e os executáveis AIC são experimentais e
+não têm assinatura digital. Mantenha as proteções do computador ativas.
+
+A instalação por máquina usa a pasta Arquivos de Programas\AIC\AIC Boost.
+O aplicativo não muda as permissões das pastas do seu computador. Use um
+disco local, sem atalhos ou arquivos sob demanda. No uso diário, abra o
+atalho normalmente. O instalador inclui todos os componentes do cliente.
+Só a conexão precisa de um servidor VPN compatível do seu provedor.
+
+PAINEL NO JOGO
+
+1. Se já usa a versão 0.4.0, feche o AIC e desconecte a VPN antes de
+   instalar a atualização. Mantenha as proteções do Windows ativas.
+2. Abra No jogo. Antes de iniciar o PB, clique em Testar FPS no Direct3D.
+   A janela de teste gera quadros por até 90 segundos. Esc encerra. O
+   título mostra o contador interno da janela. O painel usa eventos do
+   Windows. Compare os dois após estabilizar, com a janela em foco. Pequenas
+   diferenças são possíveis porque os intervalos de medição são distintos.
+   Ver prévia é uma demonstração estática com valores fictícios por 7 s.
+3. Com o AIC aberto, inicie o PB normalmente. A lista da sessão do Windows
+   é atualizada a cada 1,25 s. ZLauncher e PBLauncher indicam a abertura.
+   ZSelfUpdater e CB são identificados à parte. O alvo é PointBlank.exe
+   ou uma variante de nome compatível. Se necessário, abra Processos para
+   selecionar outra janela por nome e PID. Automático libera a escolha.
+   O leitor não precisa da pasta de dados, do INI ou de prioridade elevada.
+4. O painel acompanha a janela do jogo em foco. Após 8 s, fica compacto.
+   Em tela cheia exclusiva o painel pode ficar oculto. Tente o modo janela
+   sem bordas, se disponível. Alt+Tab para outro aplicativo oculta o painel.
+   Verifique a opção Mostrar painel se o painel estiver desativado.
+5. Ctrl+Shift+F8 abre ou recolhe os controles. Ctrl+Shift+F9 mostra ou
+   oculta o painel. Em modo compacto e na abertura os cliques passam para o
+   jogo. Com o menu aberto, clique nos botões, ou use Ctrl+Shift combinado
+   com F5 para o leitor de FPS, F6 para o plano de energia, F7 para o
+   modo de mídia Wi-Fi e F10 para o monitor da rota. Se um atalho estiver
+   em uso, use os botões da janela principal. Escolha entre quatro cantos.
+6. Se o Windows recusar a leitura, use Autorizar FPS. O pedido de elevação
+   vale para o leitor do PID atual. O painel principal continua com as
+   permissões normais. Se recusar, as outras opções seguem disponíveis.
+   Se aparecer Sem quadros, confirme o PID, mantenha a janela visível
+   e use o teste Direct3D para verificar o suporte. Não desative proteções.
+
+O leitor mede chamadas Present concluídas com sucesso, em DXGI e Direct3D 9.
+Utiliza eventos ETW selecionados pelo PID, sem injeção, captura de imagem ou
+leitura de memória do jogo. Considera a cadeia de apresentação mais ativa.
+O FPS usa até 1,05 s de histórico. O intervalo em milissegundos é 1000/FPS.
+O 1% low usa a média dos intervalos mais lentos dos últimos 5 segundos,
+com pelo menos 100 intervalos. Os dados podem chegar em lotes e com atraso.
+Uma amostra antiga expira. O contador pode divergir do total exibido na tela.
+
+Acelerar PC solicita o plano Alto desempenho se já existir. A mudança afeta
+o computador inteiro e pode aumentar consumo e temperatura. Aceite somente
+se desejar. O AIC tenta restaurar ao encerrar o processo ou o monitor, ou
+ao fechar o aplicativo. Mantém mudanças externas. Se o AIC fechar à força,
+abra novamente para conferir a restauração. O botão Trocar plano de Início
+é uma função distinta, permanente até nova alteração.
+
+Reduzir lag Wi-Fi solicita o modo de mídia do driver na conexão Wi-Fi da
+rota de diagnóstico. Se usar cabo, túnel ou adaptador incompatível, o modo
+pode ficar indisponível. A solicitação é retirada ao desativar ou encerrar.
+Não troca DNS, rota, IP, servidor ou perfil da VPN. Não há garantia de ganho.
+
+Monitorar rede inicia uma rodada de 12 testes ICMP para 201.77.235.100.
+Repete a cada 30 s enquanto ativo. A mediana e a variação entre respostas
+adjacentes são do destino de teste. A falta de resposta ICMP pode ter
+outras causas além de perda de pacotes. Parar medição encerra o teste.
+Essa medição é separada da comparação de rotas A/B, feita com o PB fechado.
+
+Em No jogo > Relatório, veja um resumo local da sessão. O AIC mantém o
+último relatório em %LOCALAPPDATA%\AIC\Boost\ultima-sessao.txt. O teste
+Direct3D tem relatório próprio, teste-direct3d.txt. O arquivo painel-v5.txt
+guarda somente a ativação do monitor, a visibilidade e o canto selecionado.
+Os nomes da lista completa de processos não entram no relatório.
+
+Em Início > Ferramentas > Laboratório de entrada no mapa, veja o estudo de
+LOADINGMAP e compare gravações locais. Registre tempos diferentes para ver
+o mapa e para começar a controlar a câmera. Em Ferramentas, os itens de
+mouse, gráficos, Modo de Jogo, privacidade e menu Iniciar abrem páginas do
+Windows. Nenhuma preferência dessas páginas é alterada automaticamente.
+
+COMO AJUSTAR O POINT BLANK
+
+1. Com o PB fechado, clique em Otimizar vídeo. O AIC sugere o último INI
+   ou procura em pastas conhecidas, inclusive a seleção de Preparar. Confira
+   o caminho proposto. Para mudar, use Vídeo > Trocar arquivo. Se precisar,
+   selecione a pasta EnvSet do jogo e o arquivo env_settings.ini original.
+   Se não existir, configure o vídeo primeiro no menu do jogo, saia do jogo
+   e volte ao AIC. Os dados salvos no INI são a referência.
+2. O botão Otimizar vídeo prepara uma proposta. Confira efeitos, VSync e
+   meta de FPS. Ao testar uma opção isolada, use Vídeo > Abrir INI do PB.
+   Clique em Revisar e aplicar para ver cada alteração e aprová-la.
+3. Se a gravação for recusada, clique em Vídeo > Pasta protegida ou abra
+   Início > Ferramentas > Acesso a pasta protegida (administrador). Autorize o Windows. Confira o arquivo e refaça
+   a seleção na janela de vídeo aberta com permissão. Feche-a ao terminar.
+   A outra janela precisa reler o INI. Se usar outra conta de administrador,
+   os backups da sessão ficam no perfil dessa conta.
+4. Feche a janela administrativa de configuração. Verifique as regras
+   de uso antes de manter ferramentas externas abertas durante partidas.
+   Não houve confirmação de autorização do painel pela publicadora.
+   https://pointblank.zepetto.com/br/member/policy/management
+5. Com o jogo fechado novamente, use Conferir INI para verificar a gravação.
+   Para desfazer, use Restaurar anterior. Faça um teste de cada vez.
+
+VÍDEO E PERFIS
+
+Em Perfis, guarde os valores já gravados antes de fazer alterações. Salve
+A como referência e use B e C para alternativas. Compare antes de aplicar.
+A captura abrange até 22 opções conhecidas da seção Graphics no mesmo
+caminho. Só os campos reconhecidos e válidos são gravados no perfil.
+O aplicativo não salva a seção de áudio ou de conta no perfil de vídeo.
+As cópias de segurança, por outro lado, contêm o arquivo completo.
+
+
+• O AIC consulta os modos do monitor principal. Selecionar uma resolução
+  sugere a maior taxa listada para ela. Escolha uma taxa compatível com
+  as especificações do monitor. O teste do driver não troca a configuração
+  da área de trabalho. O jogo pode não aceitar o modo. Proporção 4:3 não
+  garante imagem esticada. A escala depende do monitor e da GPU.
+• Máx. FPS e o modo Padrão ou Personalizada ficam no menu do PB. O ajuste manual de meta
+  preserva FPSType. Um perfil salvo pode restaurar esse campo. A opção de limite solicita FPSVal. Uma meta maior que
+  200 é experimental. Não há garantia de desbloqueio. Se o jogo ignorar o
+  valor, volte ao menu do PB. Abaixo de 200 Hz a FAQ sugere Personalizada
+  em 200 FPS. Acima de 200 Hz sugere Padrão. Para 200 Hz exatos a FAQ não
+  define o modo. Ela orienta desligar a sincronização vertical.
+  https://pointblank.zepetto.com/br/faq/list
+• O perfil leve tenta desligar antisserrilhamento e efeitos compatíveis de
+  iluminação, terreno, filtragem, mapa de normais, HDR, IBL, SSAO e reflexos.
+  Pode reduzir a qualidade visual. VSync é um controle independente.
+• O app aceita INI de texto até 1 MiB em 8 bits ou UTF-16 LE com BOM.
+  O diretório tem que permitir gravação. Se algo falhar, use o menu do jogo.
+• Backups abre %LOCALAPPDATA%\AIC\Boost\Video. Cada pasta PB- contém
+  original.ini, applied.ini e o caminho local do arquivo. O botão Restaurar
+  anterior desfaz apenas os campos modificados pelo AIC, conferindo se houve
+  mudanças posteriores. As reversões também geram cópias na pasta Undo-.
+  Se o jogo alterou o mesmo campo, confira as duas versões e prefira ajustar
+  pelo menu. Não divulgue os backups. Eles incluem as demais preferências.
+• Em uma falha de gravação, confira se o INI permanece íntegro antes de
+  abrir o jogo. Em caso de dúvida use a cópia em original.ini do caminho
+  correspondente. Guarde qualquer versão mais recente em separado.
+
+REDE   /   OPENVPN COM WINTUN
+
+O AIC inclui OpenVPN 2.6.24, OpenSSL 3.5.10, o serviço interativo do OpenVPN
+e Wintun 0.14.1. O serviço AICBoostVPN é instalado para início manual.
+Nenhum túnel é ativado pelo instalador. Ao conectar, o Windows pode pedir
+autorização e instalar o adaptador virtual. Nenhum segundo cliente é exigido.
+
+• Com o jogo e a VPN fechados, meça A na aba Rede. Escolha um arquivo .ovpn
+  de um provedor de confiança. Use perfil cliente TUN autocontido com remote,
+  remote-cert-tls server, CA, certificado e chave nos blocos internos. Este
+  pacote usa autenticação por certificado sem interação. Arquivos que exigem
+  login adicional, senha da chave, TAP, scripts, plugins, PKCS#12, compressão
+  ou arquivos auxiliares não são suportados. Nem todo .ovpn é compatível.
+  O AIC não inclui servidor ou assinatura ReetPING. Guarde o perfil em uma
+  pasta particular local. Não compartilhe nem envie a chave privada.
+• Clique em Conectar. Leia a confirmação. O provedor poderá alterar as rotas
+  e o DNS de todo o computador. Aguarde um IP no painel e meça B. Um IP
+  sozinho não comprova conectividade do túnel. Se a interface não mudar ou
+  houver perdas, trate a comparação como inconclusiva. Se a conexão falhar,
+  verifique o perfil e o servidor. Use Desconectar no painel da conexão.
+  Fechar só o painel principal não encerra o túnel. Se encerrar à força,
+  confira a rede do Windows e reinicie o sistema se necessário.
+• Cada rota recebe 12 tentativas de eco ICMP para 201.77.235.100, destino
+  de diagnóstico indicado na FAQ brasileira. A variação média usa pares
+  consecutivos válidos. A margem de 3 ms é um critério do AIC. O jogo pode
+  usar outro endereço. O teste de DNS compara três tipos de consulta pelo
+  Windows e mantém os servidores configurados. Sem captura do tráfego do PB.
+  https://pointblank.zepetto.com/br/faq/list?keyword=ping
+
+PREPARO E MEDIÇÃO
+
+• Em Preparar, selecione a pasta do jogo, confira os pacotes e clique em
+  Preparar jogo. A leitura tenta antecipar dados para o cache do Windows.
+  Mapas primeiro usa pistas nos nomes e formatos. Pode selecionar arquivos
+  irrelevantes. Se souber o pacote correto, selecione-o manualmente.
+  O app não altera os pacotes, não fixa as páginas e não zera o cache.
+• Auto limita a leitura a 2 GiB, com opções manuais de até 4 GiB. O plano
+  limita a 1/3 da memória disponível e reserva pelo menos 1,5 GiB ou 20%
+  do total, o maior dos dois. Em pouca RAM, o preparo pode ficar indisponível.
+• Para medir a entrada no PB, use as gravações do mesmo mapa.
+  Compare o mesmo mapa e condições de rede com e sem preparo. Some o tempo
+  gasto no preparo para saber se o processo inteiro ficou mais rápido.
+• Nos jogos que permitam uso simultâneo, os atalhos opcionais são
+  Ctrl+Alt+F7 para preparar e Ctrl+Alt+F8 para marcar início e fim. O teste
+  A/B mostra medianas e exporta CSV. A busca de prioridade espera até 10 min
+  pelo executável escolhido, de Normal a Acima do normal. O AIC tenta
+  restaurar ao desligar ou sair normalmente. Se o AIC for encerrado à
+  força, fechar o jogo termina o ajuste. Não use essa sessão para o PB.
+• Para arquivos de testes permitidos, CSV de leituras aceita registros
+  ReadFile do Process Monitor com cabeçalhos em inglês e caminhos locais.
+  O CSV do PresentMon é lido depois do teste. Prefira MsBetweenPresents ou
+  FrameTime em ms. São necessários pelo menos 30 intervalos de uma série.
+  Para avaliar o 1% low prefira milhares de quadros no mesmo cenário.
+  A importação de CSV é independente do monitor ao vivo.
+• Cadencia.html funciona localmente no navegador com os números de duas
+  gravações. Não mede a cadência aceita pelo servidor e não muda disparos.
+
+FERRAMENTAS LOCAIS
+
+Início mostra o uso de CPU, RAM, tela, GPU principal e alimentação. Abra
+Relatório do PC para salvar o resumo. Trocar plano usa planos que o Windows
+já oferece e persiste depois de sair. Mais desempenho pode aumentar consumo
+e temperatura. Restaurar plano desfaz a última troca registrada.
+
+Arena e K/D abre o diário de partidas no navegador padrão. Os resultados são
+informados manualmente. Use Exportar JSON para manter uma cópia local. A
+disponibilidade dos registros depende do armazenamento do navegador.
+
+Voz local conecta duas pessoas na mesma rede por WebRTC, sem servidor
+central. É preciso usar um navegador compatível e permitir o microfone.
+Troque os códigos em privado. Eles contêm dados de conexão. Se os PCs não
+se comunicarem diretamente, a chamada não se completa. Encerre a chamada
+para liberar o microfone. As páginas locais funcionam fora do jogo.
+
+REPARO, REMOÇÃO E DADOS
+
+Feche o jogo e o AIC. Para voltar aos ajustes antigos, restaure o vídeo e a
+energia antes da remoção. Desconecte o túnel. Execute o MSI novamente para
+manutenção ou use Painel de Controle > Programas e Recursos > AIC Boost.
+A remoção retira o aplicativo, o serviço e os atalhos. O Windows pode manter
+o pacote de driver Wintun. Backups, histórico, perfis e caminhos locais ficam
+em %LOCALAPPDATA%\AIC\Boost. Preserve uma cópia dos backups antes de apagar
+esses dados. O diário pertence ao navegador e usa armazenamento separado.
+
+Este pacote foi compilado e verificado fora do Windows. A instalação nativa,
+a rede do provedor e o ganho real no jogo precisam de teste no computador.
+Não há garantia de FPS, ping, cadência ou tempo de carregamento.
+
+AVISOS
+
+Veja a pasta Avisos. OpenVPN é um executável separado sob GPLv2 com exceções.
+Os fontes correspondentes, scripts, dependências e testes acompanham a
+distribuição no arquivo AIC-Boost-0.5.0-Fontes-e-Testes.zip. Os componentes
+de terceiros pertencem aos seus autores. Projeto independente.
