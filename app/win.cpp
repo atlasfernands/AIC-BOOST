@@ -804,13 +804,27 @@ static void doPrepare() {
 #include "machine.hpp"
 #include "livewin.hpp"
 #include "focuswin.hpp"
+#include "systemwin.hpp"
 namespace aic {
 static bool videoAdmin = false;
 static void action(int id) {
     if (exiting || modal || !can(id))
         return;
+    if(id>=SysPanel&&id<=SysBack){sysctrl::action(id);redraw();return;}
+    if(m.sys.admin)return;
+    if(m.sys.locked()&&(id==BoostCpu||id==Scheme||id==RevertScheme||id==PcFocus)){
+        status("Pare a sessão no painel Sistema antes de usar este ajuste.",true);return;
+    }
+    if(id>=MapAuto&&id<=MapTest){
+        if(id==MapAuto)fm::toggle();
+        if(id==MapLog)fm::logs(m.autoMap.events,true);
+        if(id==MapPin){m.autoMap.ram=!m.autoMap.ram;fm::releaseRam();}
+        if(id==MapCSV)fm::save();
+        if(id==MapTest)fm::testRam();
+        redraw();return;
+    }
     if(id==PcFocus){focusToggle();redraw();return;}
-    if(id==TrainingDot){pointToggle();redraw();return;}
+    if(id==TrainingDot){fm::dotChoice=true;pointToggle();redraw();return;}
     if (id >= QuickGo && id <= QuickSize) {
         quickAction(id);
         redraw();
@@ -1054,12 +1068,12 @@ static void action(int id) {
         break;
     }
     case About:
-        alert(L"AIC Boost   •   0.6.2   /   Windows x64\n\n"
+        alert(L"AIC Boost   •   0.7.1   /   Windows x64\n\n"
+              L"FastMap Auto observa as aberturas de pacotes e tenta antecipar texturas. Autorize o observador antes de abrir o PB. Mapa e fase são estimativas. O ponto verde é independente.\n\n"
               L"1. Feche o PB e o launcher. Confira a pasta, a resolução e o mapa em Início. Clique em "
               L"Acelerar e aguarde. Desfazer ajuste de vídeo recupera as opções alteradas.\n\n"
               L"2. Foco no PB reduz a prioridade do AIC, Busca, Widgets e Vincular ao Celular enquanto o jogo "
-              L"está em primeiro plano. Volta ao normal ao sair ou trocar de janela. O ponto de treino "
-              L"só funciona fora do PB.\n\n"
+              L"está em primeiro plano. Volta ao normal ao sair ou trocar de janela. O ponto verde fica no centro da tela principal.\n\n"
               L"3. Em Outras ferramentas, No jogo permite ativar a detecção. Ctrl + Shift + F8 abre o menu. "
               L"Ctrl + Shift + F9 oculta o painel. Use apenas onde permitido.\n\n"
               L"4. No PB, use um cronômetro externo. Em outros jogos, só use os atalhos e o teste A/B se o "
@@ -1170,11 +1184,19 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             return 0;
         }
         break;
+    case fm::watchMsg:case fm::signalMsg:
+        if(!m.sys.admin&&!videoAdmin&&!exiting)fm::receive(msg,wp,lp);
+        return 0;
+    case WM_WTSSESSION_CHANGE:
+        if(wp==WTS_SESSION_LOCK||wp==WTS_CONSOLE_DISCONNECT){fm::paused=true;if(m.autoMap.enabled)fm::idle();}
+        if(wp==WTS_SESSION_UNLOCK||wp==WTS_CONSOLE_CONNECT)fm::paused=false;
+        return 0;
     case frameMessage:
-        if (!exiting && !videoAdmin)
+        if (!m.sys.admin&&!exiting && !videoAdmin)
             onFrame(wp, lp);
         return 0;
     case WM_HOTKEY:
+        if(m.sys.admin)return 0;
         if (wp >= 81 && wp <= 86) {
             panelShortcut(wp);
             return 0;
@@ -1187,10 +1209,14 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         }
         return 0;
     case WM_TIMER:
+        if(wp==8&&!videoAdmin&&!exiting){
+            sysctrl::tick();if(!m.sys.admin)fm::tick();
+            return 0;
+        }
+        if(m.sys.admin)return 0;
         if (!videoAdmin && !exiting) {
             if (wp == 3) {
                 try {
-                    checkPoint();
                     focusTick();
                     scanGames();
                     stepRoute();
@@ -1201,10 +1227,6 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
                 return 0;
             }
             if (wp == 2) {
-                if(m.centerDot){
-                    static ULONGLONG last=0;
-                    if(GetTickCount64()-last>=400){last=GetTickCount64();checkPoint();}
-                }
                 if(m.focusInGame && foregroundPid()!=m.focusPid)releaseFocus();
                 finishProbe(false);
                 showOverlay();
@@ -1218,7 +1240,7 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
                     if(reason.empty() && m.quick.root.empty())m.quick.root=defaultGame();
                     displayList();
                     quickPreview();
-                    status(m.quick.blocked ? "Aguarde o fechamento do jogo e do launcher." :
+                    if(!m.autoMap.enabled)status(m.quick.blocked ? "Aguarde o fechamento do jogo e do launcher." :
                         "Tudo pronto para aplicar. Confira o vídeo e o mapa.");
                 }
             }
@@ -1241,12 +1263,13 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             redraw();
         return 0;
     case Completed:
-        complete();
+        if(!m.sys.admin&&m.busy()&&result)complete();
         return 0;
     case WM_QUERYENDSESSION:
         return TRUE;
     case WM_ENDSESSION:
         if (wp) {
+            sysctrl::stop();fm::off();if(m.sys.admin)return 0;
             exiting = true;
             closePoint();releaseFocus();stopPanel();
             stopPriority(true);
@@ -1255,6 +1278,10 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_CLOSE:
         if (modal)
             return 0;
+        sysctrl::stop();
+        if(m.sys.pending&&alert(L"Não foi possível confirmar a restauração. Sair mesmo assim?",MB_YESNO|MB_DEFBUTTON2|MB_ICONWARNING)!=IDYES)return 0;
+        if(m.sys.admin){exiting=true;DestroyWindow(h);return 0;}
+        fm::off();
         unbind();
         stopPriority();
         if (m.priority && alert(L"O Windows não confirmou a restauração da prioridade. Sair mesmo assim? A "
@@ -1272,6 +1299,8 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         DestroyWindow(h);
         return 0;
     case WM_DESTROY:
+        WTSUnRegisterSessionNotification(h);sysctrl::stop();fm::off();
+        if(m.sys.admin){PostQuitMessage(0);return 0;}
         if (!exiting) {
             exiting = true;
             closePoint();releaseFocus();stopPanel();
@@ -1284,11 +1313,11 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     return DefWindowProcW(h, msg, wp, lp);
 }
 static int run(HINSTANCE instance, int cmd) {
-    stateDir = localDir();
+    if(!m.sys.admin)stateDir = localDir();
     m.ram = memory();
     m.replan();
     try {
-        readState();
+        if(!m.sys.admin)readState();
     } catch (...) {
         profiles.clear();
         m.recent.clear();
@@ -1298,7 +1327,7 @@ static int run(HINSTANCE instance, int cmd) {
     wc.hInstance = instance;
     wc.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    wc.lpszClassName = videoAdmin ? L"AIC_Boost_05_Admin" : L"AIC_Boost_05";
+    wc.lpszClassName = m.sys.admin?fm::panel:videoAdmin ? L"AIC_Boost_05_Admin" : L"AIC_Boost_05";
     if (!RegisterClassW(&wc))
         return 2;
     win = CreateWindowExW(0, wc.lpszClassName, L"AIC Boost",
@@ -1309,6 +1338,18 @@ static int run(HINSTANCE instance, int cmd) {
     BOOL darkMode = TRUE;
     DwmSetWindowAttribute(win, 20, &darkMode, sizeof(darkMode));
     fit(GetDpiForWindow(win));
+    if(!videoAdmin){
+        if(!SetTimer(win,8,250,nullptr)){DestroyWindow(win);return 7;}
+        WTSRegisterSessionNotification(win,NOTIFY_FOR_THIS_SESSION);
+    }
+    if(m.sys.admin){
+        m.tab=SysPanel;m.msg="Administrador · só os controles desta janela usam elevação.";
+        SetWindowTextW(win,L"AIC Boost   /   Sistema   /   Administrador");
+        ShowWindow(win,cmd);UpdateWindow(win);
+        MSG event{};
+        while(GetMessageW(&event,nullptr,0,0)>0){TranslateMessage(&event);DispatchMessageW(&event);}
+        return 0;
+    }
     readMachine();
     machineTick();
     m.vpnPanel = vpnWindow() != nullptr;
@@ -1326,7 +1367,7 @@ static int run(HINSTANCE instance, int cmd) {
         m.live.overlay=false;
         initHudSettings();
         installHud(instance);
-        recoverTemporary();
+        recoverTemporary();sysctrl::recover();
         try {
             scanGames();
         } catch (...) {
@@ -1374,11 +1415,18 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int cmd) {
                     MB_OK | (ok ? MB_ICONINFORMATION : MB_ICONERROR));
         return ok ? 0 : 1;
     }
+    if(wcsncmp(args,L"--fastmap ",10)==0){
+        try{return fm::parentOK(args+10)?fm::observe():ERROR_ACCESS_DENIED;}catch(...){return 1;}
+    }
+    if(wcsncmp(args,L"--sistema ",10)==0){
+        if(!fm::parentOK(args+10))return 6;
+        m.sys.admin=true;
+    }
     videoAdmin = wcscmp(args, L"--video") == 0;
     HANDLE guard = CreateMutexW(nullptr, TRUE,
-                                videoAdmin ? L"Local\\AIC_Boost_05_Video" : L"Local\\AIC_Boost_05_Window");
+                                m.sys.admin?L"Local\\AIC_Boost_071_Admin":videoAdmin ? L"Local\\AIC_Boost_05_Video" : L"Local\\AIC_Boost_05_Window");
     if (!guard || GetLastError() == ERROR_ALREADY_EXISTS) {
-        HWND other = FindWindowW(videoAdmin ? L"AIC_Boost_05_Admin" : L"AIC_Boost_05", nullptr);
+        HWND other = FindWindowW(m.sys.admin?fm::panel:videoAdmin ? L"AIC_Boost_05_Admin" : L"AIC_Boost_05", nullptr);
         if (other) {
             ShowWindow(other, SW_RESTORE);
             SetForegroundWindow(other);
