@@ -58,12 +58,13 @@ static bool beforeGame() {
     status("Feche o Point Blank antes do preparo ou teste. Não consegui confirmar que está fechado.", true);
     return false;
 }
-static Path appFolder() {
+static Path legacyFolder() {
     auto d = specialDir(FOLDERID_ProgramFilesX64);
     return d.empty() ? Path() : d / L"AIC" / L"AIC Boost";
 }
+static Path appFolder(){auto d=specialDir(FOLDERID_ProgramFilesX64);return d.empty()?Path{}:d/L"AIC Boost 0.7.1";}
 static Path guiPath() {
-    auto d = appFolder();
+    auto d = legacyFolder();
     if (d.empty() || !validRoot(d))
         return {};
     for (auto name : {L"AIC-VPN.exe", L"wintun.dll", L"openvpn.exe", L"openvpnserv.exe"}) {

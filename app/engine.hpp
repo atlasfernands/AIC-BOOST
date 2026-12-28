@@ -305,6 +305,9 @@ class Reader {
                U(st.st_size) == f.size;
 #endif
     }
+#ifdef _WIN32
+    HANDLE readOnlySection()const{return h==INVALID_HANDLE_VALUE?nullptr:CreateFileMappingW(h,nullptr,PAGE_READONLY,0,0,nullptr);}
+#endif
     bool seek(U pos) {
 #ifdef _WIN32
         LARGE_INTEGER v;
