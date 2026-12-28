@@ -59,7 +59,7 @@ int main() {
     Model m;
     m.ram = {16 * GiB, 10 * GiB};
     m.replan();
-    for (int i = 0; i < 16; ++i) {
+    for (int i = 0; i < 21; ++i) {
         if (i == 0) {
             m.tab = Network;
             m.msg = "O teste de rede é opcional.";
@@ -158,8 +158,26 @@ int main() {
             if (i == 15)
                 m.tab = Home;
         }
+        if(i>=16){
+            m.tab=i<18?Home:SysPanel;
+            m.msg="Simulação local com dados de teste.";
+            m.quick.root=fs::path("D:/Jogos/PointBlank");m.quick.blocked=i==17;m.quick.map="NPort";
+            m.autoMap.enabled=i==17;m.autoMap.log=i==17;m.centerDot=i==17;
+            if(i==17){
+                m.autoMap.stage="NPort";m.autoMap.detail="Pacotes do mapa detectados.";
+                m.autoMap.last="Exemplo de leitura";m.autoMap.held=28*MiB;
+            }
+            if(i==19){m.sys.mode=2;m.sys.pin=100;m.sys.choice="Exemplo";m.sys.ac=true;}
+            if(i==20){m.sys.admin=true;m.sys.active=true;m.sys.events.push_back("Exemplo");}
+        }
         SVG svg("preview" + to_string(i) + ".svg");
         draw(svg, m);
+        auto active=[&](int id){return any_of(m.hits.begin(),m.hits.end(),[&](auto h){return h.id==id;});};
+        if(i==16&&(!active(MapAuto)||!active(TrainingDot)||!active(SysPanel)||active(MapPin)))return 10;
+        if(i==17&&(!active(MapLog)||!active(MapCSV)||!active(MapPin)||active(QuickGo)||!active(TrainingDot)))return 11;
+        if(i==18&&(!active(SysAdmin)||active(SysLevel)||!active(SysBack)))return 12;
+        if(i==19&&!active(SysLevel))return 13;
+        if(i==20&&(active(SysLevel)||active(SysAdmin)||!active(SysToggle)||!active(SysLog)))return 14;
         if (i == 14) {
             SVG hud("menu.svg");
             drawHud(hud, m.live, true, false);

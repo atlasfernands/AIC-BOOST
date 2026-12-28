@@ -51,8 +51,9 @@ inline bool selftest(ostream &log) {
                   "escolha explícita de outro nome");
             check(chooseGame(boot, 22, {101, "Outra.exe", true}, 20).target.pid == 22,
                   "PID reaproveitado com outro nome");
+            const vector<AppProc> restarted = {{99, "PointBlank.exe", true}};
             check(!chooseGame({}, 0, boot[4], 20).target.pid &&
-                      chooseGame({{99, "PointBlank.exe", true}}, 0, boot[4], 20).target.pid == 99,
+                      chooseGame(restarted, 0, boot[4], 20).target.pid == 99,
                   "fechamento e reinício do jogo");
             check(!gameName("PointBlankLauncher.exe") && !gameName("CB.exe") &&
                       !gameName("PointBlankTools.exe") && gameName("Point Blank.exe") &&

@@ -211,7 +211,7 @@ static Path recentVideoBackup(const Path &target) {
     }
     throw runtime_error("Nenhum ajuste anterior do AIC para este arquivo.");
 }
-static void commitVideo(bool restore, const Settings *fromSlot = nullptr) {
+static void commitVideo(bool restore, const Settings *fromSlot = nullptr, bool quick = false, bool *committed = nullptr) {
     if (!beforeGame())
         return;
     auto &v = m.video;
@@ -225,6 +225,8 @@ static void commitVideo(bool restore, const Settings *fromSlot = nullptr) {
     Path backup;
     if (restore) {
         backup = recentVideoBackup(f);
+        if (quick && !ordinary(backup / L"quick.txt"))
+            throw runtime_error("O ajuste mais recente foi feito na aba Vídeo. Restaure por lá.");
         Settings old, after;
         old.parse(readIniBytes(backup / L"original.ini"));
         after.parse(readIniBytes(backup / L"applied.ini"));
@@ -257,6 +259,8 @@ static void commitVideo(bool restore, const Settings *fromSlot = nullptr) {
     }
     Settings checked;
     checked.parse(proposal);
+    if (quick && restore && !(checked.video() == current.video()) && !checkVideoMode(checked.video()))
+        throw runtime_error("O monitor não aceita a resolução anterior. Confira a aba Vídeo.");
     wstring note =
         restore ? L"Restaurar os campos abaixo?" : L"Aplicar ao INI do Point Blank com o jogo fechado?";
     note += L"\n\n" + f.wstring() + L"\n";
@@ -272,7 +276,7 @@ static void commitVideo(bool restore, const Settings *fromSlot = nullptr) {
     if (!restore && !fromSlot && v.fps)
         note += L"\nO modo FPSType é preservado. Use Personalizada no menu do jogo antes de fechar o PB.";
     note += L"\n\nCópia local antes da gravação. O modo de vídeo do Windows não será trocado.";
-    if (alert(note, MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) != IDYES || !beforeGame())
+    if ((!quick && alert(note, MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) != IDYES) || !beforeGame())
         return;
     auto root = videoRoot();
     FILETIME t{};
@@ -281,6 +285,7 @@ static void commitVideo(bool restore, const Settings *fromSlot = nullptr) {
     auto dir = root / (wstring(restore ? L"Undo-" : L"PB-") + to_wstring(stamp));
     error_code ec;
     if (!fs::create_directory(dir, ec) || !newFile(dir / L"original.ini", current.raw) ||
+        (quick && !restore && !newFile(dir / L"quick.txt", "1")) ||
         !newFile(dir / L"applied.ini", proposal) || !newFile(dir / L"location.txt", pathKey(f)) ||
         readIniBytes(dir / L"original.ini") != current.raw ||
         readIniBytes(dir / L"applied.ini") != proposal)
@@ -309,6 +314,7 @@ static void commitVideo(bool restore, const Settings *fromSlot = nullptr) {
         status("INI salvo, mas o histórico não foi concluído. Confira Backups.", true);
         return;
     }
+    if (committed) *committed = true;
     status(restore ? "Ajustes restaurados. Use o launcher oficial para abrir o PB."
                    : "Preferências salvas. Confira o resultado no menu do jogo.");
 }
