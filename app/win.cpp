@@ -815,6 +815,7 @@ static void action(int id) {
     if(m.sys.locked()&&(id==BoostCpu||id==Scheme||id==RevertScheme||id==PcFocus)){
         status("Pare a sessão no painel Sistema antes de usar este ajuste.",true);return;
     }
+    if(id==HomeAdvanced){m.advancedHome=!m.advancedHome;m.focus=m.hover=0;redraw();return;}
     if(id>=MapAuto&&id<=MapTest){
         if(id==MapAuto)fm::toggle();
         if(id==MapLog)fm::logs(m.autoMap.events,true);
@@ -1068,7 +1069,7 @@ static void action(int id) {
         break;
     }
     case About:
-        alert(L"AIC Boost   •   0.7.2   /   Windows x64\n\n"
+        alert(L"AIC Boost   •   0.7.3   /   Windows x64\n\n"
               L"FastMap Auto observa as aberturas de pacotes e tenta antecipar texturas. Autorize o observador antes de abrir o PB. Mapa e fase são estimativas. O ponto verde é independente.\n\n"
               L"1. Feche o PB e o launcher. Confira a pasta, a resolução e o mapa em Início. Clique em "
               L"Acelerar e aguarde. Desfazer ajuste de vídeo recupera as opções alteradas.\n\n"
@@ -1240,7 +1241,7 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
                     if(reason.empty() && m.quick.root.empty())m.quick.root=defaultGame();
                     displayList();
                     quickPreview();
-                    if(!m.autoMap.enabled)status(m.quick.blocked ? "Aguarde o fechamento do jogo e do launcher." :
+                    if(m.advancedHome && !m.autoMap.enabled)status(m.quick.blocked ? "Aguarde o fechamento do jogo e do launcher." :
                         "Tudo pronto para aplicar. Confira o vídeo e o mapa.");
                 }
             }

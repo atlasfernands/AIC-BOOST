@@ -282,7 +282,7 @@ static void hostAction(int id) {
         if (id == ReportPC) {
             readMachine();
             auto &v = m.pc;
-            auto s = "AIC Boost 0.7.1   /   Relatório local\r\n\r\nProcessador    " + v.cpu +
+            auto s = "AIC Boost 0.7.3   /   Relatório local\r\n\r\nProcessador    " + v.cpu +
                      "\r\nProcessadores lógicos    " + to_string(v.cores) + "\r\nUso de CPU    " +
                      (v.busy < 0 ? "Aguardando" : num(v.busy) + "%") + "\r\nVídeo principal    " + v.gpu +
                      "\r\nTela    " + m.video.desk.label() + "\r\nMemória disponível    " +

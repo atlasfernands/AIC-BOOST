@@ -6,9 +6,10 @@
 #include <string>
 #include <vector>
 #include <iterator>
+#include "install-id.hpp"
 using namespace std;
-constexpr auto title=L"AIC Boost 0.7.2";
-constexpr auto regpath=L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AICBoost072";
+constexpr auto title=aic::InstallTitle;
+constexpr auto regpath=L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AICBoost073";
 constexpr const wchar_t* parts[]={L"AIC-Boost.exe",L"Desinstalar.exe",L"LEIA-ME.txt",L"AIC-Arena.html",L"AIC-Voz.html",L"Cadencia.html",L"LOADINGMAP-Laboratorio.html",L"MinGW-w64.txt",L"LLVM.txt"};
 static wstring home,app,removeExe,self;
 static vector<wstring> links;
@@ -57,14 +58,14 @@ static bool registration(){
  if(d!=REG_CREATED_NEW_KEY){RegCloseKey(key);return false;}
  auto set=[&](const wchar_t* name,wstring v){return !RegSetValueExW(key,name,0,REG_SZ,(BYTE*)v.c_str(),DWORD((v.size()+1)*sizeof(wchar_t)));};
  DWORD one=1;
- bool ok=set(L"DisplayName",title)&&set(L"DisplayVersion",L"0.7.2")&&set(L"Publisher",L"AIC")&&
+ bool ok=set(L"DisplayName",title)&&set(L"DisplayVersion",L"0.7.3")&&set(L"Publisher",L"AIC")&&
    set(L"InstallLocation",home)&&set(L"DisplayIcon",app)&&set(L"UninstallString",L"\""+removeExe+L"\"")&&
    !RegSetValueExW(key,L"NoModify",0,REG_DWORD,(BYTE*)&one,4)&&!RegSetValueExW(key,L"NoRepair",0,REG_DWORD,(BYTE*)&one,4);
  RegCloseKey(key);if(!ok)RegDeleteKeyExW(HKEY_LOCAL_MACHINE,regpath,KEY_WOW64_64KEY,0);return ok;
 }
 static int work(){
  if(!CreateDirectoryW(home.c_str(),nullptr)){
-  msg(L"Não foi possível criar a pasta\n"+home+L"\n\nSe a versão 0.7.2 já estiver instalada, use o atalho ou desinstale essa versão antes de reinstalar. Se acabou de desinstalar, reinicie o Windows.",MB_ICONWARNING);return 1;
+  msg(L"Não foi possível criar a pasta\n"+home+L"\n\nSe a versão 0.7.3 já estiver instalada, use o atalho ou desinstale essa versão antes de reinstalar. Se acabou de desinstalar, reinicie o Windows.",MB_ICONWARNING);return 1;
  }
  size_t n=0,k=0;
  for(;n<size(parts);++n)if(!extract(int(501+n),home+L"\\"+parts[n]))break;
@@ -94,7 +95,7 @@ static int work(){
  MoveFileExW(home.c_str(),nullptr,MOVEFILE_DELAY_UNTIL_REBOOT);
  auto e=RegDeleteKeyExW(HKEY_LOCAL_MACHINE,regpath,KEY_WOW64_64KEY,0);
  if(e&&e!=ERROR_FILE_NOT_FOUND){msg(L"A entrada em Aplicativos não pôde ser removida.",MB_ICONWARNING);return 7;}
- msg(L"Boost 0.7.2 removido. O Windows concluirá a limpeza na próxima reinicialização. Seus perfis e outras versões foram preservados.");return 0;
+ msg(L"Boost 0.7.3 removido. O Windows concluirá a limpeza na próxima reinicialização. Seus perfis e outras versões foram preservados.");return 0;
 }
 #endif
 static int mainUI(PCWSTR args){
@@ -105,9 +106,9 @@ static int mainUI(PCWSTR args){
  for(auto d:{menu,desk})links.push_back(d+L"\\"+title+L".lnk");
  if(!wcscmp(args,L"--confirmado"))return IsUserAnAdmin()?work():ERROR_ACCESS_DENIED;
 #ifdef REMOVE_APP
- if(msg(L"Remover o AIC Boost 0.7.2 e seus atalhos? Seus perfis e outras versões serão mantidos.",MB_ICONQUESTION|MB_YESNO|MB_DEFBUTTON2)!=IDYES)return 0;
+ if(msg(L"Remover o AIC Boost 0.7.3 e seus atalhos? Seus perfis e outras versões serão mantidos.",MB_ICONQUESTION|MB_YESNO|MB_DEFBUTTON2)!=IDYES)return 0;
 #else
- if(msg(L"Instalar o AIC Boost 0.7.2 com FastMap Auto para todos os usuários?\n\n"+home+L"\n\nSerão criados atalhos na área de trabalho e no menu Iniciar. As versões anteriores serão mantidas.",MB_ICONQUESTION|MB_YESNO)!=IDYES)return 0;
+ if(msg(L"Instalar o AIC Boost 0.7.3 com FastMap Auto para todos os usuários?\n\n"+home+L"\n\nSerão criados atalhos na área de trabalho e no menu Iniciar. As versões anteriores serão mantidas.",MB_ICONQUESTION|MB_YESNO)!=IDYES)return 0;
 #endif
  bool elevated=IsUserAnAdmin()!=FALSE;DWORD rc=1;
  if(elevated)rc=work();
@@ -120,8 +121,8 @@ static int mainUI(PCWSTR args){
  }
 #ifndef REMOVE_APP
  if(!rc){
-  if(elevated||FindWindowW(L"AIC_Boost_05",nullptr))msg(L"Instalado. Feche qualquer Boost aberto e use o atalho AIC Boost 0.7.2 no menu Iniciar.");
-  else if(msg(L"Instalação concluída. Abrir o AIC Boost 0.7.2 agora?",MB_YESNO|MB_ICONINFORMATION)==IDYES)
+  if(elevated||FindWindowW(L"AIC_Boost_05",nullptr))msg(L"Instalado. Feche qualquer Boost aberto e use o atalho AIC Boost 0.7.3 no menu Iniciar.");
+  else if(msg(L"Instalação concluída. Abrir o AIC Boost 0.7.3 agora?",MB_YESNO|MB_ICONINFORMATION)==IDYES)
    if((INT_PTR)ShellExecuteW(nullptr,L"open",app.c_str(),nullptr,home.c_str(),SW_SHOWNORMAL)<=32)
     msg(L"O Windows não abriu o Boost. Use o atalho no menu Iniciar.",MB_ICONWARNING);
  }

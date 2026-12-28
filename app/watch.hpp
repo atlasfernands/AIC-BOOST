@@ -44,7 +44,7 @@ static bool parentOK(const wchar_t* arg){
  parent.reset(inspect(actual));return parent.alive()&&mine(parent.h)&&installed(parent.h);
 }
 static bool elevate(Handle& child,const wchar_t* flag){
- if(!installed(GetCurrentProcess())){status("Abra o AIC Boost 0.7.1 instalado pelo atalho.",true);return false;}
+ if(!installed(GetCurrentProcess())){status("Abra o AIC Boost 0.7.3 instalado pelo atalho.",true);return false;}
  auto dir=appFolder(),file=dir/L"AIC-Boost.exe";auto args=wstring(flag)+to_wstring(GetCurrentProcessId());
  SHELLEXECUTEINFOW r{};r.cbSize=sizeof(r);r.hwnd=win;r.lpVerb=L"runas";
  r.fMask=SEE_MASK_NOCLOSEPROCESS|SEE_MASK_NOASYNC|SEE_MASK_FLAG_NO_UI;

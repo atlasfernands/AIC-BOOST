@@ -152,7 +152,18 @@ inline U pinBudget(Mem r){
  if(!r.total||r.free<=reserve)return 0;
  return min<U>({64*MiB,r.total/128,(r.free-reserve)/2})/MiB*MiB;
 }
+enum class ReadState { None, Reading, Complete, Partial, Cancelled, Error, NoTexture };
+inline ReadState readOutcome(const Result &r, U planned, bool failed, bool cancelled) {
+ if (failed || r.errors) return ReadState::Error;
+ if (r.stopped || cancelled) return ReadState::Cancelled;
+ if (!r.pressure && planned && r.bytes == planned) return ReadState::Complete;
+ return ReadState::Partial;
+}
 struct Status{
+ ReadState read=ReadState::None;
+ U bytes=0, planned=0;
+ unsigned opened=0;
+ string map, block;
  bool enabled=false,ram=true,log=false;U held=0;
  string stage="Aguardando o PB",detail="Abra o jogo pelo launcher oficial.",last,info="Até 64 MiB, conforme a memória disponível.";
  vector<string> events;

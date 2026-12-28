@@ -30,7 +30,8 @@ static void startRead(string n,U t){
  if(attempts.count(n)&&t<attempts[n]+45000)return;
  attempts[n]=t;releaseRam();
  auto files=catalog.maps.at(low(n));
- if(!files.has(Textures)){a.last=n+" · sem textura correspondente";event(a.last);record("AIC","erro",n);return;}
+ a.map=n;a.bytes=0;a.planned=0;
+ if(!files.has(Textures)){a.read=ReadState::NoTexture;a.last=n+" · sem textura correspondente";event(a.last);record("AIC","erro",n);return;}
  auto next=make_unique<JobData>();auto j=next.get();j->name=n;
  next->th=thread([j,files=move(files),path=root,lock=a.ram](){
   bool bg=SetThreadPriority(GetCurrentThread(),THREAD_MODE_BACKGROUND_BEGIN)!=FALSE;
@@ -44,15 +45,17 @@ static void startRead(string n,U t){
   if(bg)SetThreadPriority(GetCurrentThread(),THREAD_MODE_BACKGROUND_END);
   j->done=true;
  });
- job=move(next);record("AIC","ler",n);a.last="Lendo texturas · "+n;event(a.last);
+ a.read=ReadState::Reading;job=move(next);record("AIC","ler",n);a.last="Lendo texturas · "+n;event(a.last);
 }
 static void finish(bool cancel=false){
  if(!job)return;
  if(cancel&&!job->done){job->p.stop=true;job->th.join();}
- if(!job->done)return;
+ if(!job->done){a.bytes=job->p.done.load();a.planned=job->p.total.load();return;}
  auto &r=job->res;auto n=job->name;
- bool ok=job->error.empty()&&!r.errors&&!r.pressure&&!r.stopped&&r.bytes&&r.bytes==job->p.total.load();
- string result=ok?"completo":!job->error.empty()?"erro":r.stopped||job->p.stop?"cancelado":"parcial";
+ a.bytes=r.bytes;a.planned=job->p.total.load();
+ a.read=readOutcome(r,a.planned,!job->error.empty(),cancel||job->p.stop);
+ bool ok=a.read==ReadState::Complete;
+ string result=ok?"completo":a.read==ReadState::Error?"erro":a.read==ReadState::Cancelled?"cancelado":"parcial";
  record("AIC",result,n,0,r.bytes);
  if(ok&&a.ram&&!cancel&&!job->p.stop&&game.alive()&&a.enabled){
   if(job->pages){
@@ -67,7 +70,7 @@ static void finish(bool cancel=false){
 static void idle(){
  if(a.enabled)SetPropW(win,prop,reinterpret_cast<HANDLE>(ULONG_PTR(1)));
  finish(true);releaseRam();history.stop(GetTickCount64());game.reset();pid=0;
- ready=false;catalog={};detector={};attempts.clear();prev.clear();root.clear();
+ ready=false;a.opened=0;catalog={};detector={};attempts.clear();prev.clear();root.clear();
  a.stage="Aguardando o PB";a.detail="Abra o jogo pelo launcher oficial.";
 }
 static void off(){
@@ -75,12 +78,12 @@ static void off(){
  if(!helper.alive())helper.reset();
 }
 static void toggle(){
- if(a.enabled){off();status("FastMap Auto desligado. O ponto verde é independente.");return;}
- if(helper.alive()){status("Aguarde o encerramento da sessão anterior.");return;}
- if(!SetPropW(win,prop,reinterpret_cast<HANDLE>(ULONG_PTR(1)))){status("Falha ao iniciar o observador.",true);return;}
- if(!elevate(helper,L"--fastmap ")){RemovePropW(win,prop);return;}
- a.enabled=true;idle();a.last.clear();event("FastMap Auto ligado.");
- status("Leitura automática ativa. Confira o histórico e os bytes lidos.");
+ if(a.enabled){off();a.block.clear();status("FastMap desligado.");return;}
+ if(helper.alive()){a.block="Aguarde um instante e tente de novo.";status(a.block);return;}
+ if(!SetPropW(win,prop,reinterpret_cast<HANDLE>(ULONG_PTR(1)))){a.block="O Windows não iniciou o observador.";status(a.block,true);return;}
+ if(!elevate(helper,L"--fastmap ")){RemovePropW(win,prop);a.block=m.msg;return;}
+ a.enabled=true;idle();a.read=ReadState::None;a.bytes=a.planned=0;a.map.clear();a.block.clear();a.last.clear();event("FastMap Auto ligado.");
+ status("FastMap ligado. Ainda não houve leitura.");
 }
 static void save(){
  if(!a.log||!validRoot(stateDir)){status("Histórico indisponível.",true);return;}
@@ -112,11 +115,12 @@ static void receive(UINT type,WPARAM wp,LPARAM lp){
   ready=lp==0||lp==ERROR_MORE_DATA;
   a.last=!lp?"Leitura de pacotes disponível.":ready?"Perda de eventos.":"Eventos indisponíveis · Windows "+to_string(lp);
   if(lp)record("AIC",ready?"perda":"indisponivel");
-  if(!ready){a.stage="Observador indisponível";finish(true);releaseRam();}
+  if(!ready){a.stage="Observador indisponível";a.detail=a.last;finish(true);releaseRam();}
   event(a.last);return;
  }
  if(!ready)return;
  auto s=catalog.find(U(lp));if(!s.part)return;
+ ++a.opened;
  if(s.part==Lobby){record("PB","lobby");if(job)job->p.stop=true;releaseRam();}
  else{
   record("PB","abrir",s.name,s.part);
@@ -139,7 +143,7 @@ static void report(){
 static void tick(){
  if(!a.enabled||exiting)return;
  try{
-  if(!helper.alive()){off();status("Observador encerrado. Confira a autorização na mesma conta.",true);return;}
+  if(!helper.alive()){off();a.block="Observador encerrado. Confira a autorização do Windows.";status(a.block,true);return;}
   finish();U t=GetTickCount64();
   if(pid&&!game.alive()){event("PB fechado.");idle();}
   if(!pid){if(!paused)attach(t);return;}
@@ -154,7 +158,7 @@ static void tick(){
   }
   if(job&&(paused||(d.phase==Phase::Loading&&job->name!=d.name)||(d.phase==Phase::Playing&&job->p.done<job->p.total)))job->p.stop=true;
   if(!paused&&!modal&&!m.busy())startRead(n,t);
- }catch(...){off();status("Leitura interrompida. Confira a pasta do jogo.",true);}
+ }catch(...){off();a.block="Leitura interrompida. Confira a pasta do jogo.";status(a.block,true);}
 }
 static void logs(const vector<string>& events,bool fast){
  wstring msg=fast?L"FastMap Auto\n":L"Sistema\n";

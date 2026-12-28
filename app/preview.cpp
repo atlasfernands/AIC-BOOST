@@ -159,7 +159,7 @@ int main() {
                 m.tab = Home;
         }
         if(i>=16){
-            m.tab=i<18?Home:SysPanel;
+            m.tab=i<18?Home:SysPanel;m.advancedHome=i==17;
             m.msg="Simulação local com dados de teste.";
             m.quick.root=fs::path("D:/Jogos/PointBlank");m.quick.blocked=i==17;m.quick.map="NPort";
             m.autoMap.enabled=i==17;m.autoMap.log=i==17;m.centerDot=i==17;
@@ -173,7 +173,7 @@ int main() {
         SVG svg("preview" + to_string(i) + ".svg");
         draw(svg, m);
         auto active=[&](int id){return any_of(m.hits.begin(),m.hits.end(),[&](auto h){return h.id==id;});};
-        if(i==16&&(!active(MapAuto)||!active(TrainingDot)||!active(SysPanel)||active(MapPin)))return 10;
+        if(i==16&&(!active(MapAuto)||!active(HomeAdvanced)||!active(Live)||active(TrainingDot)||active(SysPanel)||active(MapPin)||active(Check)))return 10;
         if(i==17&&(!active(MapLog)||!active(MapCSV)||!active(MapPin)||active(QuickGo)||!active(TrainingDot)))return 11;
         if(i==18&&(!active(SysAdmin)||active(SysLevel)||!active(SysBack)))return 12;
         if(i==19&&!active(SysLevel))return 13;

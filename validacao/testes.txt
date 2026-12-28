@@ -124,6 +124,11 @@ OK  Textura de NPort primeiro
 OK  Pré-leitura real de 43.011.967 bytes sintéticos
 OK  Interrupção por falta de RAM
 OK  Cancelamento antes da leitura
+OK  Só exibe concluído com todos os bytes
+OK  Pressão de memória não vira sucesso
+OK  Cancelamento não vira sucesso
+OK  Falha explícita não vira sucesso
+OK  Zero bytes não vira sucesso
 OK  Texturas numeradas e mapa alternativo
 OK  Cena sem textura não inicia leitura automática
 OK  Recusa de textura fora do orçamento
@@ -142,4 +147,4 @@ OK  Abertura em sequência de múltiplos mapas restringe a leitura
 OK  Expiração da hipótese de carregamento
 OK  CSV distingue eventos do PB, do AIC e inferências
 OK  Rotação do histórico marca perda
-28 verificações automáticas concluídas.
+33 verificações automáticas concluídas.

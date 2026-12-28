@@ -1,9 +1,9 @@
-PE x64 GUI 0.7.2, manifesto asInvoker, sem assinatura | out/AIC-Boost-0.7.2-Setup-x64.exe | 3280896 bytes | SHA-256 3e2856934a7ca986c2a1020b298f01677e5f5234f7a5e6a62a3c480474915b09
-PE x64 GUI 0.7.2, manifesto asInvoker, sem assinatura | out/AIC-Boost.exe | 2058752 bytes | SHA-256 83e484bac83b8bbd1f7e54be64a5400417e3d2d625c37df50953cb36ff005780
-PE x64 GUI 0.7.2, manifesto asInvoker, sem assinatura | out/Desinstalar.exe | 513024 bytes | SHA-256 2f34cfe2aaed998ccc34eb50447ae15866f227cf1e2b7562e4c702085cfe6a5d
-OK 501 out/AIC-Boost.exe 2058752 bytes
+PE x64 GUI 0.7.3, manifesto asInvoker, sem assinatura | out/AIC-Boost-0.7.3-Setup-x64.exe | 3287552 bytes | SHA-256 547b5d222ccb6a1fb53ab47374c1cdabd14974f8f84ab52d13dafb7c8e4b3af8
+PE x64 GUI 0.7.3, manifesto asInvoker, sem assinatura | out/AIC-Boost.exe | 2065408 bytes | SHA-256 b2614e9f2e573fea57062bad041b84a1a8ebe7e566684b41ac76d583afeb582d
+PE x64 GUI 0.7.3, manifesto asInvoker, sem assinatura | out/Desinstalar.exe | 513024 bytes | SHA-256 e4fba0e431653377d363ed962f6558dcbf6a27be121475e2b558924a441f5bf7
+OK 501 out/AIC-Boost.exe 2065408 bytes
 OK 502 out/Desinstalar.exe 513024 bytes
-OK 503 LEIA-ME.txt 3034 bytes
+OK 503 LEIA-ME.txt 3064 bytes
 OK 504 AIC-Arena.html 8683 bytes
 OK 505 AIC-Voz.html 8300 bytes
 OK 506 Cadencia.html 8245 bytes
@@ -11,3 +11,4 @@ OK 507 LOADINGMAP-Laboratorio.html 106518 bytes
 OK 508 Avisos/MinGW-w64.txt 41584 bytes
 OK 509 Avisos/LLVM.txt 15141 bytes
 9 de 9 recursos idênticos aos arquivos do build.
+Instalador e FastMap usam a mesma pasta Windows da versão.

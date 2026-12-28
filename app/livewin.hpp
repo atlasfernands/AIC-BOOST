@@ -45,7 +45,7 @@ struct SessionLog {
     }
     string render() const {
         auto span = ((ended ? ended : GetTickCount64()) - began) / 1000;
-        string s = "AIC Boost 0.7.1   /   Relatório da sessão\r\n\r\nAplicativo    " + app.name +
+        string s = "AIC Boost 0.7.3   /   Relatório da sessão\r\n\r\nAplicativo    " + app.name +
                    "\r\nPID    " + to_string(app.pid) + "\r\nDuração    " + to_string(span) +
                    " s\r\nAmostras válidas    " + to_string(inc) + "\r\n";
         if (inc)

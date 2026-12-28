@@ -1,15 +1,14 @@
-# AIC Boost 0.7.2 · Windows x64
+# AIC Boost 0.7.3 · Windows x64
 
-Abra **AIC-Boost-0.7.2-Setup-x64.exe** e confirme a instalação. O instalador offline cria atalhos no menu Iniciar e na área de trabalho. A pasta é **AIC Boost 0.7.2** em Arquivos de Programas. Feche o Boost anterior antes de abrir a nova versão. O desinstalador mantém as versões anteriores e os perfis do usuário.
+Abra **AIC-Boost-0.7.3-Setup-x64.exe** e confirme a instalação. O instalador offline cria atalhos no menu Iniciar e na área de trabalho. A pasta é **AIC Boost 0.7.3** em Arquivos de Programas. Feche o Boost anterior antes de abrir a nova versão. O desinstalador mantém as versões anteriores e os perfis do usuário.
 
 ## Primeiro uso do FastMap Auto
 
-1. Abra o atalho **AIC Boost 0.7.2** normalmente e clique em **Ativar FastMap Auto**. Autorize o observador na mesma conta do Windows.
-2. Se quiser testar o suporte à fixação antes da partida, use **Testar RAM**. Esse teste cria arquivos temporários do Boost, tenta fixar 1 MiB e libera as páginas.
-3. Abra o PB pelo launcher oficial e deixe o Boost aberto. Entre na sala, carregue o mapa e volte ao lobby. O histórico e o CSV separam eventos observados, inferências e leituras do Boost.
-4. Com o jogo em foco, abra os controles do contador com **Ctrl + Shift + F8** e clique em **Ligar ponto verde**. A mesma opção fica em **No jogo** e na tela inicial. O marcador de até 2 × 2 pixels fica no centro da janela do jogo e usa a mesma janela do contador; some quando o contador é ocultado ou o jogo perde foco. A opção começa desligada e não depende do FastMap. Tela cheia exclusiva pode ocultar o painel externo inteiro. Use onde permitido.
+1. Feche as versões anteriores. Abra o atalho **AIC Boost 0.7.3**, clique em **Ligar FastMap** e autorize o Windows na mesma conta.
+2. Abra o PB pelo launcher oficial, entre em um mapa e confira **O que o FastMap fez**. A tela diferencia aguardando, leitura em andamento, concluída, parcial, interrompida e falha. Ela mostra os bytes realmente lidos pelo Boost, não só os arquivos abertos pelo jogo.
+3. A aba **Contador FPS** é separada. Com o jogo em foco, **Ctrl + Shift + F8** abre os controles do contador, inclusive **Ligar ponto verde**. Tela cheia exclusiva pode esconder a janela do contador; o ponto segue a visibilidade dela.
 
-A leitura automática não altera o vídeo. O botão manual **Acelerar** mantém as opções de perfil de vídeo e de preparo antes de abrir o PB. O painel **Sistema** é opcional e usa permissões do Windows para ajustes temporários. O [guia instalado](app/LEIA-ME.txt) traz a sequência de restauração e o procedimento de remoção.
+**Avançado** mantém os ajustes anteriores, o histórico, o CSV e o teste de RAM. Nenhum deles é necessário para começar. A 0.7.3 também corrige uma divergência da 0.7.2: o instalador criava a pasta nova, mas a autorização do observador ainda exigia a pasta 0.7.1. A pasta é agora compartilhada entre o código do instalador e o do FastMap.
 
 ## Funcionamento e limites
 
@@ -26,11 +25,11 @@ Na pasta app, com LLVM-MinGW para Windows x64 no PATH, Bash, Python 3 e g++ para
     bash build-release.sh
     bash validate.sh
 
-O instalador fica em app/out/AIC-Boost-0.7.2-Setup-x64.exe. O script check-package.py confere o formato PE, as versões, o manifesto e a igualdade byte a byte dos nove arquivos embarcados. Os scripts legados de MSI não participam deste build. compilar.ps1 compila o aplicativo separadamente. No Windows, testar.ps1 compila e executa os testes locais com MinGW-w64. A opção -Local consulta uma instalação local com o jogo fechado.
+O instalador fica em app/out/AIC-Boost-0.7.3-Setup-x64.exe. O script check-package.py confere o formato PE, as versões, o manifesto e a igualdade byte a byte dos nove arquivos embarcados. Os scripts legados de MSI não participam deste build. compilar.ps1 compila o aplicativo separadamente. No Windows, testar.ps1 compila e executa os testes locais com MinGW-w64. A opção -Local consulta uma instalação local com o jogo fechado.
 
 ## Validação de laboratório
 
-- 114 verificações gerais, 6 do plano original e 28 do Auto passaram no Linux. O teste de leitura usou arquivos sintéticos e conferiu 43.011.967 bytes em 33 faixas de NPort.
+- 114 verificações gerais, 6 do plano original e 33 do Auto passaram no Linux. O teste de leitura usou arquivos sintéticos e conferiu 43.011.967 bytes em 33 faixas de NPort.
 - O teste de interface simulou 21 telas. Foram verificadas as áreas dos controles ativos e as ações dos novos painéis.
 - A verificação estática confere os recursos embarcados no instalador. Veja [resultados](validacao/testes.txt) e [integridade do pacote](validacao/pacote.txt). O [CSV de exemplo](validacao/exemplo-sintetico.csv) contém somente dados simulados.
 - O instalador não é assinado. Ainda faltam execução no Windows, teste da elevação, detecção de pacotes reais, fixação de RAM, abertura dos atalhos, restauração do painel Sistema e desinstalação. Não há ganho de FPS ou redução do tempo de entrada comprovados.

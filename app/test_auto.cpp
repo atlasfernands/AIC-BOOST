@@ -41,6 +41,11 @@ int main(){
  check(!l.bytes&&l.pressure,"Interrupção por falta de RAM");
  Progress stop;stop.stop=true;auto c=warm(f.root,b.data.inv,p,stop,mem);
  check(!c.bytes&&c.stopped,"Cancelamento antes da leitura");
+ check(readOutcome(r,p.bytes,false,false)==ReadState::Complete,"Só exibe concluído com todos os bytes");
+ check(readOutcome(l,p.bytes,false,false)==ReadState::Partial,"Pressão de memória não vira sucesso");
+ check(readOutcome(c,p.bytes,false,false)==ReadState::Cancelled,"Cancelamento não vira sucesso");
+ check(readOutcome(r,p.bytes,true,false)==ReadState::Error,"Falha explícita não vira sucesso");
+ check(readOutcome(Result{},0,false,false)==ReadState::Partial,"Zero bytes não vira sucesso");
  auto pt=setup(f.root,ix.maps.at("port"),MiB);
  check(pt.textures==256&&pt.data.plan.bytes==512&&pt.data.plan.spans.front().file==0,"Texturas numeradas e mapa alternativo");
  auto rejects=[&](const Files& v,U limit){try{setup(f.root,v,limit);return false;}catch(const runtime_error&){return true;}};

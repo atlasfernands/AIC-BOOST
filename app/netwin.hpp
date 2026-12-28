@@ -1,4 +1,5 @@
 #pragma once
+#include "install-id.hpp"
 // Included after the Win32 window and status helpers in win.cpp.
 #include <iphlpapi.h>
 #include <icmpapi.h>
@@ -62,7 +63,7 @@ static Path legacyFolder() {
     auto d = specialDir(FOLDERID_ProgramFilesX64);
     return d.empty() ? Path() : d / L"AIC" / L"AIC Boost";
 }
-static Path appFolder(){auto d=specialDir(FOLDERID_ProgramFilesX64);return d.empty()?Path{}:d/L"AIC Boost 0.7.1";}
+static Path appFolder(){auto d=specialDir(FOLDERID_ProgramFilesX64);return d.empty()?Path{}:d/InstallTitle;}
 static Path guiPath() {
     auto d = legacyFolder();
     if (d.empty() || !validRoot(d))

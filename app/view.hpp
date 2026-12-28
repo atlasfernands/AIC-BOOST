@@ -105,7 +105,7 @@ enum Act {
     LiveReport,
     FastMapNPort = 200,
     QuickGo, QuickUndo, QuickFolder, QuickMap, QuickSize, PcPanel, PcFocus, TrainingDot,
-    MapAuto, MapLog, MapCSV, MapPin, MapTest, SysPanel=220, SysGame, SysFollow,
+    MapAuto, MapLog, MapCSV, MapPin, MapTest, HomeAdvanced, SysPanel=220, SysGame, SysFollow,
     SysPin, SysLevel, SysEnergy, SysAdmin, SysLog, SysHelp, SysToggle, SysTest, SysBack
 };
 enum Job { Idle, Scanning, Warming, Parsing, Frames, Writing, ProbeA, ProbeB, DNSWork, QuickWarm };
@@ -135,6 +135,7 @@ struct Model {
         bool done = false, applied = false, videoAvailable = false;
         size_t changes = 0;
     } quick;
+    bool advancedHome=false;
     bool pcFocus=false,focusInGame=false,focusPending=false,centerDot=false;
     unsigned focusPid=0;
     Measure routeA, routeB;
@@ -361,11 +362,13 @@ template <class C> void draw(C &c, Model &m) {
     }
     if (m.tab == Home) {
         c.line(218,24,218,48,edge,1);
-        text(233,20,146,32,"Preparar partida",15,muted,1);
-        btn(SysPanel,384,17,139,38,m.sys.locked()?"Sistema ativo":"Sistema",2,free,14);
-        btn(PcPanel,535,17,215,38,"Outras ferramentas",0,free,14);
-        c.dot(793, 36, 4, m.quick.blocked ? orange : accent);
-        text(805, 20, 132, 32, m.quick.blocked ? "Em uso" : "Jogo fechado", 13, muted, 1);
+        text(233,20,146,32,"Point Blank",15,muted,1);
+        if(m.advancedHome){
+            btn(SysPanel,370,17,132,38,m.sys.locked()?"Sistema ativo":"Sistema",2,free,14);
+            btn(PcPanel,510,17,160,38,"Ferramentas",0,free,14);
+        }
+        btn(Live,681,17,110,38,"Contador FPS",0,true,13);
+        btn(HomeAdvanced,800,17,132,38,m.advancedHome?"Voltar ao básico":"Avançado",0,true,13);
     } else if(m.tab==SysPanel){
         text(239,20,400,32,m.sys.admin?"Sistema   /   Administrador":"Sistema",16,muted,1);
         btn(SysBack,710,17,222,38,m.sys.admin?"Fechar administrador":"Voltar ao início",0,true,14);
@@ -375,7 +378,11 @@ template <class C> void draw(C &c, Model &m) {
     }
     rule(0, 72, W);
     if (m.tab == Home) {
+        if (m.advancedHome) {
 #include "home.inc"
+        } else {
+#include "home-simple.inc"
+        }
     } else if(m.tab==SysPanel){
 #include "system.inc"
     } else if (m.tab == PcPanel) {
@@ -892,10 +899,11 @@ template <class C> void draw(C &c, Model &m) {
     text(48, 606, m.tab==SysPanel?610:636, 36, m.msg, 13, m.warn ? orange : muted);
     if(m.tab==SysPanel){
         btn(SysTest,658,610,136,28,"Testar prioridade",0,!m.sys.locked(),12);
-        btn(SysHelp,804,610,128,28,"Ajuda  /  0.7.1",0,true,12);
+        btn(SysHelp,804,610,128,28,"Ajuda  /  0.7.3",0,true,12);
         return;
     }
-    btn(Check, 690, 610, 100, 28, "Autoteste", 0, free, 12);
-    btn(About, 799, 610, 133, 28, "Ajuda   /   0.7.1", 0, true, 12);
+    if (m.tab != Home || m.advancedHome)
+        btn(Check, 690, 610, 100, 28, "Autoteste", 0, free, 12);
+    btn(About, 799, 610, 133, 28, "Ajuda   /   0.7.3", 0, true, 12);
 }
 } // namespace aic
