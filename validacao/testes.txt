@@ -1,0 +1,145 @@
+OK  launcher, atualizador e CB não são o jogo
+OK  jogo aberto antes de aparecer a janela
+OK  janela em foco e continuidade após Alt+Tab
+OK  PID selecionado manualmente
+OK  escolha explícita de outro nome
+OK  PID reaproveitado com outro nome
+OK  fechamento e reinício do jogo
+OK  nomes do cliente sem confundir utilitários
+OK  DXGI · 30 FPS, descarte e amostra expirada
+OK  DXGI · 60 FPS, descarte e amostra expirada
+OK  DXGI · 144 FPS, descarte e amostra expirada
+OK  DXGI · 240 FPS, descarte e amostra expirada
+OK  DXGI · 500 FPS, descarte e amostra expirada
+OK  DXGI · 1000 FPS, descarte e amostra expirada
+OK  D3D9 · 30 FPS, descarte e amostra expirada
+OK  D3D9 · 60 FPS, descarte e amostra expirada
+OK  D3D9 · 144 FPS, descarte e amostra expirada
+OK  D3D9 · 240 FPS, descarte e amostra expirada
+OK  D3D9 · 500 FPS, descarte e amostra expirada
+OK  D3D9 · 1000 FPS, descarte e amostra expirada
+OK  par incompleto ou thread diferente
+OK  1% low com pico sintético de 100 ms
+OK  retomada sem apresentar FPS antigo
+OK  teto automático e manual
+OK  reserva sob pressão
+OK  recusa de raiz de volume
+OK  seleção de dados e exclusão de binários
+OK  ordem de mapas e Unicode
+OK  limite e leitura parcial
+OK  leitura real de dois arquivos
+OK  parada por memória
+OK  cancelamento
+OK  limite do diretório
+OK  CSV, união de intervalos e corte no fim
+OK  releitura seletiva
+OK  detecção de troca de tamanho
+OK  FPS e P99 por processo e swap chain
+OK  CSV com vírgula decimal
+OK  intervalos por processo a partir de CPUStartTime
+OK  seleção do executável correto em caso de empate
+OK  descarte de cabeçalho inválido
+OK  mediana independente do custo total
+OK  teto zero
+OK  distribuição entre pacotes
+OK  reconhecimento do processo por nome
+OK  mediana e respostas da referência
+OK  mediana menor pela VPN
+OK  rota direta mais rápida
+OK  diferença pequena
+OK  sem atribuição de ganho na mesma interface
+OK  variação não salta respostas ausentes
+OK  amostra com ausência de resposta
+OK  destino sem ICMP
+OK  menos latência e maior oscilação
+OK  mudança no meio da medição
+OK  leitura do INI e seleção inicialmente vazia
+OK  maior Hz por resolução e filtro de modos
+OK  proporção da tela
+OK  resolução, Hz, meta de FPS e preservação de FPSType
+OK  perfil leve e VSync apenas em chaves existentes
+OK  comentários, espaços, acentos e outras seções
+OK  restauração byte a byte
+OK  restaurar sem perder edição de áudio posterior
+OK  restauração interrompida após conflito
+OK  rejeição de modo ausente na lista do monitor
+OK  bloqueio de opções fora da lista
+OK  formato de valor inválido
+OK  seções e chaves repetidas
+OK  bloqueio de arquivo binário, truncado ou extenso
+OK  edição UTF-16 LE
+OK  preservação de BOM UTF-8
+OK  sem criação de RefreshRate ausente
+OK  meta fora do intervalo
+OK  1% low pela média dos intervalos mais lentos
+OK  conferência ignora mudanças externas ao vídeo
+OK  conferência detecta meta de FPS revertida
+OK  conferência detecta opções removidas
+OK  efeitos, grafia e formato Yes/No
+OK  orientação conforme frequência do monitor
+OK  frequência desconhecida ou igual a 200 Hz
+OK  primeira amostra sem valor artificial
+OK  uso de CPU por diferenças de contadores
+OK  contadores diminuíram
+OK  janela de histórico da CPU
+OK  mediana do DNS e ausência de respostas
+OK  aviso sob pressão de RAM
+OK  alerta de uso alto de CPU
+OK  maior taxa disponível
+OK  22 campos de vídeo em um perfil
+OK  isolamento das preferências de áudio
+OK  perfil de instalação diferente
+OK  perfil com chave desconhecida
+OK  valores inválidos de perfil
+OK  bloqueio de taxa incompatível
+OK  restauração dos campos gravados no perfil
+OK  desfazer perfil estendido
+OK  controle individual sobre perfil leve
+OK  efeito fora da lista permitida
+OK  estrutura do perfil TUN autocontido, sem conexão
+OK  cliente ausente ou arquivo vazio
+OK  perfil incompatível rejeitado / auth-user-pass
+OK  perfil incompatível rejeitado / auth-user-pass senha.txt
+OK  perfil incompatível rejeitado / dev tap
+OK  perfil incompatível rejeitado / config outro
+OK  perfil incompatível rejeitado / plugin externo
+OK  perfil incompatível rejeitado / remote-cert-tls client
+OK  perfil incompatível rejeitado / up programa
+OK  perfil incompatível rejeitado / <ca>
+OK  perfil incompatível rejeitado / <tls-auth>
+OK  perfil incompatível rejeitado / log exemplo
+OK  perfil incompatível rejeitado / setenv OUTRO valor
+OK  perfil incompatível rejeitado / allow-compression yes
+OK  perfil incompatível rejeitado / verb 7
+OK  perfil binário ou grande demais
+114 verificações concluídas.
+FastMap: 6 verificacoes OK
+OK  Cenas com e sem textura
+OK  Pacotes de menu separados dos mapas
+OK  Prefixos parecidos e arquivos órfãos ignorados
+OK  Mapas separados por nome
+OK  Rejeição de caminhos e nomes inválidos
+OK  Perfil NPort de 33 faixas em oito pacotes
+OK  Textura de NPort primeiro
+OK  Pré-leitura real de 43.011.967 bytes sintéticos
+OK  Interrupção por falta de RAM
+OK  Cancelamento antes da leitura
+OK  Texturas numeradas e mapa alternativo
+OK  Cena sem textura não inicia leitura automática
+OK  Recusa de textura fora do orçamento
+OK  Restrição de pacotes à pasta Pack
+OK  Mudança do tamanho invalida o plano medido
+OK  Arquivo removido depois do catálogo
+OK  Limite adaptativo de fixação
+OK  Cursor visível sugere menu
+OK  Espera por prévia estável
+OK  Sem leitura nova fora de foco
+OK  Cena isolada aguarda antes de preparar
+OK  Dois pacotes corroboram o carregamento
+OK  Partida provável não reinicia leituras
+OK  Volta ao lobby
+OK  Abertura em sequência de múltiplos mapas restringe a leitura
+OK  Expiração da hipótese de carregamento
+OK  CSV distingue eventos do PB, do AIC e inferências
+OK  Rotação do histórico marca perda
+28 verificações automáticas concluídas.

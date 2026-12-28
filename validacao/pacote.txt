@@ -1,0 +1,13 @@
+PE x64 GUI 0.7.1, manifesto asInvoker, sem assinatura | out/AIC-Boost-0.7.1-Setup-x64.exe | 3277824 bytes | SHA-256 1ce7edbf0bbcc09f61ce2362f13ce9149f3d6635f848a9708e69a30ae3eb84d4
+PE x64 GUI 0.7.1, manifesto asInvoker, sem assinatura | out/AIC-Boost.exe | 2056704 bytes | SHA-256 de53e163183a2edf4584e4aeacee4b5d1ed0fdb626e289b3047d65e1d4d16e9e
+PE x64 GUI 0.7.1, manifesto asInvoker, sem assinatura | out/Desinstalar.exe | 512512 bytes | SHA-256 1c6a51579735042a289b3aa79b767fc02b5188f21a91f6e898edca2966b54c39
+OK 501 out/AIC-Boost.exe 2056704 bytes
+OK 502 out/Desinstalar.exe 512512 bytes
+OK 503 LEIA-ME.txt 2930 bytes
+OK 504 AIC-Arena.html 8683 bytes
+OK 505 AIC-Voz.html 8300 bytes
+OK 506 Cadencia.html 8245 bytes
+OK 507 LOADINGMAP-Laboratorio.html 106518 bytes
+OK 508 Avisos/MinGW-w64.txt 41584 bytes
+OK 509 Avisos/LLVM.txt 15141 bytes
+9 de 9 recursos idênticos aos arquivos do build.

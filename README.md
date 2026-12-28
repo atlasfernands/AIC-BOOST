@@ -1,38 +1,38 @@
-# AIC Boost 0.6.0 — FastMap Edition
+# AIC Boost 0.7.1 · Windows x64
 
-Utilitário experimental para Windows x64, escrito em C++17/Win32. Inclui monitor de FPS por ETW, painel de desempenho, diagnóstico de rede, preparação por pré-leitura de arquivos e cliente VPN separado.
+Abra **AIC-Boost-0.7.1-Setup-x64.exe** e confirme a instalação. O instalador offline cria atalhos no menu Iniciar e na área de trabalho. A pasta é **AIC Boost 0.7.1** em Arquivos de Programas. Feche o Boost anterior antes de abrir a nova versão. O desinstalador mantém as versões anteriores e os perfis do usuário.
 
-A pré-leitura utiliza o cache de arquivos do sistema operacional; o ganho de carregamento no jogo não foi comprovado. O programa não injeta código, não lê/escreve a memória do jogo e não altera o executável do jogo. Consulte as regras da publicadora antes de usar ferramentas externas.
+## Primeiro uso do FastMap Auto
 
-## Fontes e compilação
+1. Abra o atalho **AIC Boost 0.7.1** normalmente e clique em **Ativar FastMap Auto**. Autorize o observador na mesma conta do Windows.
+2. Se quiser testar o suporte à fixação antes da partida, use **Testar RAM**. Esse teste cria arquivos temporários do Boost, tenta fixar 1 MiB e libera as páginas.
+3. Abra o PB pelo launcher oficial e deixe o Boost aberto. Entre na sala, carregue o mapa e volte ao lobby. O histórico e o CSV separam eventos observados, inferências e leituras do Boost.
+4. Ligue ou desligue o ponto verde na tela inicial. Ele fica no centro do monitor principal com até 2 × 2 pixels e funciona independentemente da identificação do mapa. A janela externa pode não aparecer em tela cheia exclusiva. Confira as regras aplicáveis ao jogo.
 
-- `app/`: código do painel, VPN, FastMap, recursos de interface, testes e scripts de empacotamento.
-- `terceiros/`: cabeçalhos e avisos de licenças de terceiros.
+A leitura automática não altera o vídeo. O botão manual **Acelerar** mantém as opções de perfil de vídeo e de preparo antes de abrir o PB. O painel **Sistema** é opcional e usa permissões do Windows para ajustes temporários. O [guia instalado](app/LEIA-ME.txt) traz a sequência de restauração e o procedimento de remoção.
 
-Para compilar o painel e o cliente VPN, use Linux x64, MinGW-w64 POSIX x64 e binutils-mingw-w64-x86-64:
+## Funcionamento e limites
 
-```sh
-bash app/build.sh
-```
+O observador elevado usa ETW e filtra o PID do cliente confirmado na mesma conta e sessão. A janela principal só compara identificadores de pacotes locais em Pack. Não acessa o conteúdo da memória do cliente. O mapa depende de nomes compatíveis e de eventos de abertura disponíveis. O foco da janela, o cursor e as sequências de pacotes ajudam a estimar o lobby, o carregamento e a partida. Uma prévia pode corresponder a outro mapa.
 
-Para reconstruir o MSI completo, obtenha também os arquivos de fontes originais do OpenVPN 2.6.24 (incluindo o snapshot da tag) e OpenSSL 3.5.10. Coloque-os em `terceiros/` com os nomes `ovpn.tar.gz`, `ovpn-snapshot.tar.gz` e `ssl.tar.gz`, respectivamente. O script `app/build_vpn.sh` verifica as somas esperadas e obtém o Wintun oficial. Consulte as licenças próprias de cada dependência.
+O Auto tenta preparar primeiro as texturas e lê até 128 MiB por tentativa. O plano de NPort requer os oito arquivos com os tamanhos medidos. Se os tamanhos mudarem, o Auto descarta as faixas medidas e tenta uma seleção pelos pacotes locais compatíveis. O Boost tenta fixar até 64 MiB em mapeamentos próprios somente para leitura, conforme a RAM disponível e as permissões do Windows. A pré-leitura pode ocorrer sem fixação. O cliente pode já ter carregado o conteúdo quando o observador receber o evento.
 
-- [OpenVPN](https://github.com/OpenVPN/openvpn/releases/tag/v2.6.24)
-- [OpenSSL](https://github.com/openssl/openssl/releases/tag/openssl-3.5.10)
-- [Wintun](https://www.wintun.net/)
+Esta edição foi reconstruída sobre os fontes disponíveis da 0.6.2, com um novo painel de sistema. É independente da instalação 0.7.0. A integração com a VPN usa a instalação antiga se disponível. Nenhum driver, serviço permanente ou pacote do jogo é distribuído.
 
-```sh
-(cd terceiros && bash ../app/build_vpn.sh)
-python3 app/package.py terceiros stage AIC-Boost-0.6.0-Windows-x64.msi
-```
+## Compilação do instalador
 
-Os testes de lógica podem ser executados em Linux, sem executar o jogo:
+Na pasta app, com LLVM-MinGW 23.1.7 para Windows x64 no PATH, Bash, Python 3 e g++ para os testes portáveis, execute
 
-```sh
-g++ -std=c++17 -O2 app/test.cpp -o /tmp/aic-boost-test
-/tmp/aic-boost-test
-g++ -std=c++17 -O2 app/test_fastmap.cpp -o /tmp/aic-fastmap-test
-/tmp/aic-fastmap-test
-```
+    bash build-release.sh
+    bash validate.sh
 
-Esta publicação preserva os fontes da versão, não um instalador validado. Dependências de terceiros volumosas, capturas e evidências de investigação, executáveis e dados locais estão fora do repositório.
+O instalador fica em app/out/AIC-Boost-0.7.1-Setup-x64.exe. O script check-package.py confere o formato PE, as versões, o manifesto e a igualdade byte a byte dos nove arquivos embarcados. Os scripts legados de MSI não participam deste build. compilar.ps1 compila o aplicativo separadamente. No Windows, testar.ps1 compila e executa os testes locais com MinGW-w64. A opção -Local consulta uma instalação local com o jogo fechado.
+
+## Validação de laboratório
+
+- 114 verificações gerais, 6 do plano original e 28 do Auto passaram no Linux. O teste de leitura usou arquivos sintéticos e conferiu 43.011.967 bytes em 33 faixas de NPort.
+- O teste de interface simulou 21 telas. Foram verificadas as áreas dos controles ativos e as ações dos novos painéis.
+- A recompilação em diretório limpo produziu um instalador idêntico. Veja [resultados](validacao/testes.txt) e [integridade do pacote](validacao/pacote.txt). O [CSV de exemplo](validacao/exemplo-sintetico.csv) contém somente dados simulados.
+- O instalador não é assinado. Ainda faltam execução no Windows, teste da elevação, detecção de pacotes reais, fixação de RAM, abertura dos atalhos, restauração do painel Sistema e desinstalação. Não há ganho de FPS ou redução do tempo de entrada comprovados.
+
+Para medir o efeito, compare várias entradas no mesmo mapa, com a mesma resolução, estado inicial do cache semelhante e o mesmo ponto de início e fim de medição. Registre separadamente o tempo até a primeira imagem e até a câmera responder. O CSV sozinho não mede esses tempos.
