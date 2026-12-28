@@ -132,11 +132,8 @@ static LRESULT CALLBACK pointProc(HWND h,UINT msg,WPARAM w,LPARAM l){
         PAINTSTRUCT ps{};
         HDC dc=BeginPaint(h,&ps);
         RECT rc{};GetClientRect(h,&rc);
-        FillRect(dc,&rc,(HBRUSH)GetStockObject(WHITE_BRUSH));
-        auto b=CreateSolidBrush(RGB(90,255,176));
-        auto old=SelectObject(dc,b);
-        Ellipse(dc,0,0,rc.right,rc.bottom);
-        SelectObject(dc,old);DeleteObject(b);
+        SetDCBrushColor(dc,RGB(0,255,0));
+        FillRect(dc,&rc,(HBRUSH)GetStockObject(DC_BRUSH));
         EndPaint(h,&ps);
         return 0;
     }
@@ -145,7 +142,7 @@ static LRESULT CALLBACK pointProc(HWND h,UINT msg,WPARAM w,LPARAM l){
 }
 static bool placeCenter(HWND h,bool show){
     int w=GetSystemMetrics(SM_CXSCREEN),height=GetSystemMetrics(SM_CYSCREEN);
-    int dw=6+(w&1),dh=6+(height&1);
+    int dw=(w&1)?1:2,dh=(height&1)?1:2;
     return h&&w>dw&&height>dh&&SetWindowPos(h,HWND_TOPMOST,(w-dw)/2,(height-dh)/2,dw,dh,
        SWP_NOACTIVATE|SWP_NOOWNERZORDER|(show?SWP_SHOWWINDOW:0));
 }
@@ -153,28 +150,20 @@ static void closePoint(){
     m.centerDot=false;
     if(centerWindow)DestroyWindow(centerWindow);
 }
-static void checkPoint(){
-    if(!m.centerDot)return;
-    if(!gameClosed()){
-        closePoint();
-        status("Ponto desligado automaticamente. Use o treino fora do Point Blank.");
-    }
-}
 static void pointToggle(){
     if(m.centerDot){closePoint();status("Ponto central desligado.");return;}
-    if(!gameClosed()){status("O ponto de treino só funciona fora do PB.",true);return;}
     auto instance=GetModuleHandleW(nullptr);
-    WNDCLASSW wc{};wc.lpfnWndProc=pointProc;wc.hInstance=instance;wc.lpszClassName=L"AIC_Centro_062";
+    WNDCLASSW wc{};wc.lpfnWndProc=pointProc;wc.hInstance=instance;wc.lpszClassName=L"AIC_Centro_071";
     if(!RegisterClassW(&wc)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS){
-        status("Não foi possível criar o ponto de treino.",true);return;
+        status("Não foi possível criar o ponto verde.",true);return;
     }
     centerWindow=CreateWindowExW(WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW|
-        WS_EX_TOPMOST,wc.lpszClassName,L"",WS_POPUP,0,0,6,6,nullptr,nullptr,instance,nullptr);
-    if(!centerWindow||!SetLayeredWindowAttributes(centerWindow,RGB(255,255,255),255,LWA_COLORKEY)||
-       !gameClosed()||!placeCenter(centerWindow,true)){
-        closePoint();status("Ponto de treino indisponível.",true);return;
+        WS_EX_TOPMOST,wc.lpszClassName,L"",WS_POPUP,0,0,2,2,nullptr,nullptr,instance,nullptr);
+    if(!centerWindow||!SetLayeredWindowAttributes(centerWindow,0,255,LWA_ALPHA)||
+       !placeCenter(centerWindow,true)){
+        closePoint();status("Ponto verde indisponível.",true);return;
     }
     m.centerDot=true;
-    status("Ponto no centro da tela principal. Ele se desliga ao abrir o PB ou o launcher.");
+    status("Ponto no centro da tela principal.");
 }
 } // namespace aic

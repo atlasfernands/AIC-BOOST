@@ -104,7 +104,9 @@ enum Act {
     LiveInfo,
     LiveReport,
     FastMapNPort = 200,
-    QuickGo, QuickUndo, QuickFolder, QuickMap, QuickSize, PcPanel, PcFocus, TrainingDot
+    QuickGo, QuickUndo, QuickFolder, QuickMap, QuickSize, PcPanel, PcFocus, TrainingDot,
+    MapAuto, MapLog, MapCSV, MapPin, MapTest, SysPanel=220, SysGame, SysFollow,
+    SysPin, SysLevel, SysEnergy, SysAdmin, SysLog, SysHelp, SysToggle, SysTest, SysBack
 };
 enum Job { Idle, Scanning, Warming, Parsing, Frames, Writing, ProbeA, ProbeB, DNSWork, QuickWarm };
 static constexpr int caps[] = {0, 512, 1024, 2048, 4096};
@@ -315,7 +317,7 @@ template <class C> void draw(C &c, Model &m) {
     text(79, 17, 176, 38, "AIC Boost", 24, fg, 1);
     int tx = 202;
     for (int id : {Home, Live, Video, Presets, Network, Prep, Session, Compare}) {
-        if (m.tab == Home || (m.videoOnly && id != Video && id != Presets))
+        if (m.tab == Home || m.tab==SysPanel || (m.videoOnly && id != Video && id != Presets))
             continue;
         string title = id == Home      ? "Início"
                        : id == Live    ? "No jogo"
@@ -338,10 +340,14 @@ template <class C> void draw(C &c, Model &m) {
     }
     if (m.tab == Home) {
         c.line(218,24,218,48,edge,1);
-        text(239,20,242,32,"Preparar partida",15,muted,1);
+        text(233,20,146,32,"Preparar partida",15,muted,1);
+        btn(SysPanel,384,17,139,38,m.sys.locked()?"Sistema ativo":"Sistema",2,free,14);
         btn(PcPanel,535,17,215,38,"Outras ferramentas",0,free,14);
         c.dot(793, 36, 4, m.quick.blocked ? orange : accent);
         text(805, 20, 132, 32, m.quick.blocked ? "Em uso" : "Jogo fechado", 13, muted, 1);
+    } else if(m.tab==SysPanel){
+        text(239,20,400,32,m.sys.admin?"Sistema   /   Administrador":"Sistema",16,muted,1);
+        btn(SysBack,710,17,222,38,m.sys.admin?"Fechar administrador":"Voltar ao início",0,true,14);
     } else {
     c.dot(777, 36, 4, m.ram.free <= reserveRam(m.ram) ? orange : accent);
     text(790, 20, 146, 32, sizeText(m.ram.free) + " livres", 13, muted, 1);
@@ -349,6 +355,8 @@ template <class C> void draw(C &c, Model &m) {
     rule(0, 72, W);
     if (m.tab == Home) {
 #include "home.inc"
+    } else if(m.tab==SysPanel){
+#include "system.inc"
     } else if (m.tab == PcPanel) {
         auto &p = m.pc;
         text(28, 89, 530, 39, "Painel do PC", 28, fg, 1);
@@ -859,8 +867,13 @@ template <class C> void draw(C &c, Model &m) {
     }
     rule(28, 603, 904);
     c.dot(35, 624, 4, m.warn ? orange : accent);
-    text(48, 606, 636, 36, m.msg, 13, m.warn ? orange : muted);
+    text(48, 606, m.tab==SysPanel?610:636, 36, m.msg, 13, m.warn ? orange : muted);
+    if(m.tab==SysPanel){
+        btn(SysTest,658,610,136,28,"Testar prioridade",0,!m.sys.locked(),12);
+        btn(SysHelp,804,610,128,28,"Ajuda  /  0.7.1",0,true,12);
+        return;
+    }
     btn(Check, 690, 610, 100, 28, "Autoteste", 0, free, 12);
-    btn(About, 799, 610, 133, 28, "Ajuda   /   0.6.2", 0, true, 12);
+    btn(About, 799, 610, 133, 28, "Ajuda   /   0.7.1", 0, true, 12);
 }
 } // namespace aic

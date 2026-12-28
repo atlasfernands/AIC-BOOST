@@ -100,7 +100,7 @@ static void runQA(bool local){
     q.map="Sala";clickTest(QuickGo);
     expect(q.done&&readIniBytes(cfg)=="invalid","somente mapa");
     q.blocked=true;renderUI();expect(!can(QuickGo)&&!can(QuickUndo),"bloqueio do botao com jogo aberto");
-    expect(!can(TrainingDot)&&can(PcFocus),"ponto bloqueado com PB aberto");
+    expect(can(TrainingDot)&&can(PcFocus),"ponto disponível com PB aberto");
     q.blocked=false;
     clickTest(PcFocus);expect(m.pcFocus&&!m.focusInGame,"perfil armado sem jogo nao altera prioridade");
     clickTest(PcFocus);expect(!m.pcFocus&&!m.focusPending,"botao desliga perfil");
@@ -144,7 +144,7 @@ static void runQA(bool local){
         m.quick={};
         if(!gameClosed()){
             quickPreview(true);renderUI(L"out/bloqueado.png");
-            expect(q.blocked&&!can(TrainingDot)&&!can(QuickGo),"bloqueado sem ler os arquivos do jogo");
+            expect(q.blocked&&can(TrainingDot)&&!can(QuickGo),"bloqueado sem ler os arquivos do jogo");
             cout<<tests<<" verificacoes concluidas."<<endl;
             return;
         }
