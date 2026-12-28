@@ -4,6 +4,7 @@
 #endif
 #include <winsock2.h>
 #include "view.hpp"
+#include "quickplan.hpp"
 #include "verify.hpp"
 #include <objbase.h>
 #include <gdiplus.h>
@@ -489,6 +490,7 @@ struct Output {
     string error;
 };
 static shared_ptr<Output> result;
+#include "quickwin.hpp"
 static void start(Job kind, const Path &input = {}) {
     if (m.locked() || exiting)
         return;
@@ -583,6 +585,10 @@ static void complete() {
     m.job = Idle;
     if (exiting) {
         DestroyWindow(win);
+        return;
+    }
+    if (kind == QuickWarm) {
+        finishQuick(*out);
         return;
     }
     if (m.progress->stop) {
@@ -797,11 +803,26 @@ static void doPrepare() {
 } // namespace aic
 #include "machine.hpp"
 #include "livewin.hpp"
+#include "focuswin.hpp"
 namespace aic {
 static bool videoAdmin = false;
 static void action(int id) {
     if (exiting || modal || !can(id))
         return;
+    if(id==PcFocus){focusToggle();redraw();return;}
+    if(id==TrainingDot){pointToggle();redraw();return;}
+    if (id >= QuickGo && id <= QuickSize) {
+        quickAction(id);
+        redraw();
+        return;
+    }
+    if (id == PcPanel) {
+        readMachine();
+        m.tab = PcPanel;
+        m.focus = m.hover = 0;
+        redraw();
+        return;
+    }
     if (id >= Processes && id <= LiveReport) {
         liveAction(id);
         return;
@@ -816,8 +837,10 @@ static void action(int id) {
         id == Session || id == Compare) {
         if (id == Presets)
             reloadSlots();
-        if (id == Home)
-            readMachine();
+        if (id == Home && !m.busy()) {
+            displayList();
+            quickPreview();
+        }
         if (id == Video)
             displayList();
         if (id == Network)
@@ -1031,12 +1054,15 @@ static void action(int id) {
         break;
     }
     case About:
-        alert(L"AIC Boost   •   0.6.0   /   Windows x64\n\n"
-              L"1. Para ajustar o vídeo, selecione o INI do PB com o jogo fechado. Para o preparo, escolha "
-              L"a pasta do jogo e confira a lista de pacotes.\n\n"
-              L"2. Em No jogo, o AIC detecta o processo e mostra FPS. Ctrl + Shift + F8 abre o menu. "
+        alert(L"AIC Boost   •   0.6.2   /   Windows x64\n\n"
+              L"1. Feche o PB e o launcher. Confira a pasta, a resolução e o mapa em Início. Clique em "
+              L"Acelerar e aguarde. Desfazer ajuste de vídeo recupera as opções alteradas.\n\n"
+              L"2. Foco no PB reduz a prioridade do AIC, Busca, Widgets e Vincular ao Celular enquanto o jogo "
+              L"está em primeiro plano. Volta ao normal ao sair ou trocar de janela. O ponto de treino "
+              L"só funciona fora do PB.\n\n"
+              L"3. Em Outras ferramentas, No jogo permite ativar a detecção. Ctrl + Shift + F8 abre o menu. "
               L"Ctrl + Shift + F9 oculta o painel. Use apenas onde permitido.\n\n"
-              L"3. No PB, use um cronômetro externo. Em outros jogos, só use os atalhos e o teste A/B se o "
+              L"4. No PB, use um cronômetro externo. Em outros jogos, só use os atalhos e o teste A/B se o "
               L"uso simultâneo for permitido.\n\n"
               L"O CSV de leituras é do Process Monitor. O CSV de FPS é do PresentMon. Ambos são opcionais. "
               L"Confira o guia para os formatos.\n\n"
@@ -1071,6 +1097,7 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         }
         break;
     case WM_DISPLAYCHANGE:
+        if(m.centerDot&&!placeCenter(centerWindow,true))closePoint();
         displayList();
         redraw();
         return 0;
@@ -1163,24 +1190,44 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         if (!videoAdmin && !exiting) {
             if (wp == 3) {
                 try {
+                    checkPoint();
+                    focusTick();
                     scanGames();
                     stepRoute();
                 } catch (...) {
+                    releaseFocus();
                     m.live.scanError = true;
                 }
                 return 0;
             }
             if (wp == 2) {
+                if(m.centerDot){
+                    static ULONGLONG last=0;
+                    if(GetTickCount64()-last>=400){last=GetTickCount64();checkPoint();}
+                }
+                if(m.focusInGame && foregroundPid()!=m.focusPid)releaseFocus();
                 finishProbe(false);
                 showOverlay();
             }
         }
         if (wp == 1) {
-            if ((m.job == Warming || m.job == Scanning) && !gameClosed()) {
+            if (!videoAdmin && m.tab == Home && !modal && !m.busy()) {
+                string reason;
+                if (m.quick.blocked == gameClosed(&reason) || reason != m.quick.blocker) {
+                    m.quick.done=false;
+                    if(reason.empty() && m.quick.root.empty())m.quick.root=defaultGame();
+                    displayList();
+                    quickPreview();
+                    status(m.quick.blocked ? "Aguarde o fechamento do jogo e do launcher." :
+                        "Tudo pronto para aplicar. Confira o vídeo e o mapa.");
+                }
+            }
+            if ((m.job == Warming || m.job == Scanning || m.job == QuickWarm) && !gameClosed()) {
                 m.progress->stop = true;
             }
             if (!exiting && !modal)
                 pollPriority();
+            if(m.focusInGame && m.tab==Home && !m.busy())return 0;
             machineTick();
             m.vpnPanel = vpnWindow() != nullptr;
             auto prev = m.ram;
@@ -1188,7 +1235,7 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             if (!m.busy() && !m.finished && m.cap / MiB != budget(m.ram, caps[m.limit]) / MiB)
                 m.replan();
             if (!IsIconic(h) &&
-                (prev.free / MiB != m.ram.free / MiB || m.busy() || m.tab == Home || m.tab == Network))
+                (prev.free / MiB != m.ram.free / MiB || m.busy() || m.tab == Home || m.tab == PcPanel || m.tab == Network))
                 redraw();
         } else if (wp == 2 && !IsIconic(h) && (m.busy() || (m.measuring && m.tab == Compare)))
             redraw();
@@ -1201,7 +1248,7 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_ENDSESSION:
         if (wp) {
             exiting = true;
-            stopPanel();
+            closePoint();releaseFocus();stopPanel();
             stopPriority(true);
         }
         return 0;
@@ -1215,7 +1262,7 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
                                 MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING) != IDYES)
             return 0;
         exiting = true;
-        stopPanel();
+        closePoint();releaseFocus();stopPanel();
         stopPriority(true);
         if (m.busy()) {
             m.progress->stop = true;
@@ -1227,7 +1274,7 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_DESTROY:
         if (!exiting) {
             exiting = true;
-            stopPanel();
+            closePoint();releaseFocus();stopPanel();
         }
         unbind();
         stopPriority(true);
@@ -1272,6 +1319,11 @@ static int run(HINSTANCE instance, int cmd) {
         SetWindowTextW(win, L"AIC Boost   /   Configuração de vídeo");
     }
     if (!videoAdmin) {
+        displayList();
+        if(gameClosed())m.quick.root = defaultGame();
+        quickPreview(true);
+        m.live.enabled=false;
+        m.live.overlay=false;
         initHudSettings();
         installHud(instance);
         recoverTemporary();

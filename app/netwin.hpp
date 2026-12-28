@@ -14,7 +14,17 @@ static Path specialDir(REFKNOWNFOLDERID id) {
     }
     return path;
 }
-static bool gameClosed() {
+#ifdef AIC_UI_TEST
+static const Path *isolatedClient=nullptr;
+#endif
+static bool gameClosed(string *reason=nullptr) {
+    if(reason)*reason="Verifique se o jogo está fechado";
+#ifdef AIC_UI_TEST
+    if (isolatedClient && m.quick.root==*isolatedClient && stateDir==isolatedClient->parent_path()/L"Historico") {
+        if(reason)reason->clear();
+        return true;
+    }
+#endif
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (snap == INVALID_HANDLE_VALUE)
         return false;
@@ -27,7 +37,11 @@ static bool gameClosed() {
             string name;
             for (auto c : w)
                 name += c < 128 ? char(c) : '?';
-            if (knownPB(name) || gameName(name)) {
+            auto id = low(name);
+            if (knownPB(name) || gameName(name) || isLauncher(name) || id=="pbconfig.exe") {
+                if(reason) *reason = id=="zlauncher.exe" ? "Feche o Z-Launcher" :
+                    id=="pbconfig.exe" ? "Feche o PBConfig" : isLauncher(name) ?
+                    "Feche o launcher do PB" : "Feche o Point Blank";
                 CloseHandle(snap);
                 return false;
             }
@@ -35,6 +49,7 @@ static bool gameClosed() {
         clear = GetLastError() == ERROR_NO_MORE_FILES;
     }
     CloseHandle(snap);
+    if(clear && reason)reason->clear();
     return clear;
 }
 static bool beforeGame() {

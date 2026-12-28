@@ -43,7 +43,7 @@ struct SessionLog {
     }
     string render() const {
         auto span = ((ended ? ended : GetTickCount64()) - began) / 1000;
-        string s = "AIC Boost 0.5.0   /   Relatório da sessão\r\n\r\nAplicativo    " + app.name +
+        string s = "AIC Boost 0.6.2   /   Relatório da sessão\r\n\r\nAplicativo    " + app.name +
                    "\r\nPID    " + to_string(app.pid) + "\r\nDuração    " + to_string(span) +
                    " s\r\nAmostras válidas    " + to_string(inc) + "\r\n";
         if (inc)
@@ -116,7 +116,7 @@ static void persistHud() {
         if (stateDir.empty())
             return;
         auto &l = m.live;
-        writeLocal(stateDir / L"painel-v5.txt",
+        writeLocal(stateDir / L"painel-v62.txt",
                    to_string(l.enabled) + " " + to_string(l.overlay) + " " + to_string(l.corner));
     } catch (...) {
         status("Preferência do painel válida só nesta sessão.", true);
@@ -126,7 +126,7 @@ static void initHudSettings() {
     if (stateDir.empty())
         return;
     int a, b, c;
-    auto file = stateDir / L"painel-v5.txt";
+    auto file = stateDir / L"painel-v62.txt";
     if (!ordinary(file))
         return;
     ifstream f(file);

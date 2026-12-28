@@ -102,9 +102,10 @@ enum Act {
     FoldHud,
     LiveInfo,
     LiveReport,
-    FastMapNPort = 200
+    FastMapNPort = 200,
+    QuickGo, QuickUndo, QuickFolder, QuickMap, QuickSize, PcPanel, PcFocus, TrainingDot
 };
-enum Job { Idle, Scanning, Warming, Parsing, Frames, Writing, ProbeA, ProbeB, DNSWork };
+enum Job { Idle, Scanning, Warming, Parsing, Frames, Writing, ProbeA, ProbeB, DNSWork, QuickWarm };
 static constexpr int caps[] = {0, 512, 1024, 2048, 4096};
 inline string num(double x, int places = 1) {
     ostringstream o;
@@ -122,6 +123,16 @@ inline string sizeText(U n) {
 }
 inline string secs(double s) { return s < .01 ? num(s * 1000, 1) + " ms" : num(s, 2) + " s"; }
 struct Model {
+    struct Quick {
+        Path root;
+        string map = "NPort", resolution, videoText, last, blocker;
+        DisplayMode smaller{};
+        bool reduced = false, blocked = true, restore = false;
+        bool done = false, applied = false, videoAvailable = false;
+        size_t changes = 0;
+    } quick;
+    bool pcFocus=false,focusInGame=false,focusPending=false,centerDot=false;
+    unsigned focusPid=0;
     Measure routeA, routeB;
     bool hasGui = false, videoOnly = false;
     string vpn;
@@ -149,7 +160,7 @@ struct Model {
     bool priority = false, waiting = false, hot = false, measuring = false, groupB = false;
     Clock::time_point tick{};
     vector<Sample> times;
-    string msg = "Abra o jogo pelo launcher. Veja a detecção em No jogo.";
+    string msg = "O AIC salva uma cópia das opções de vídeo antes de aplicar.";
     bool warn = false;
     vector<Hit> hits;
     bool busy() const { return job != Idle; }
@@ -300,9 +311,9 @@ template <class C> void draw(C &c, Model &m) {
     c.line(28, 43, 68, 29, bg, 5);
     c.line(28, 43, 68, 29, accent, 2);
     text(79, 17, 176, 38, "AIC Boost", 24, fg, 1);
-    int tx = 193;
+    int tx = 202;
     for (int id : {Home, Live, Video, Presets, Network, Prep, Session, Compare}) {
-        if (m.videoOnly && id != Video && id != Presets)
+        if (m.tab == Home || (m.videoOnly && id != Video && id != Presets))
             continue;
         string title = id == Home      ? "Início"
                        : id == Live    ? "No jogo"
@@ -323,10 +334,20 @@ template <class C> void draw(C &c, Model &m) {
             c.line(tx + 16, 70, tx + tw - 16, 70, id == m.focus ? fg : accent, 3);
         tx += tw;
     }
+    if (m.tab == Home) {
+        c.line(218,24,218,48,edge,1);
+        text(239,20,242,32,"Preparar partida",15,muted,1);
+        btn(PcPanel,535,17,215,38,"Outras ferramentas",0,free,14);
+        c.dot(793, 36, 4, m.quick.blocked ? orange : accent);
+        text(805, 20, 132, 32, m.quick.blocked ? "Em uso" : "Jogo fechado", 13, muted, 1);
+    } else {
     c.dot(777, 36, 4, m.ram.free <= reserveRam(m.ram) ? orange : accent);
     text(790, 20, 146, 32, sizeText(m.ram.free) + " livres", 13, muted, 1);
+    }
     rule(0, 72, W);
     if (m.tab == Home) {
+#include "home.inc"
+    } else if (m.tab == PcPanel) {
         auto &p = m.pc;
         text(28, 89, 530, 39, "Painel do PC", 28, fg, 1);
         text(29, 128, 610, 22, "AIC Boost     /     Perfil local     •     Sem conta", 14, muted);
@@ -838,6 +859,6 @@ template <class C> void draw(C &c, Model &m) {
     c.dot(35, 624, 4, m.warn ? orange : accent);
     text(48, 606, 636, 36, m.msg, 13, m.warn ? orange : muted);
     btn(Check, 690, 610, 100, 28, "Autoteste", 0, free, 12);
-    btn(About, 799, 610, 133, 28, "Ajuda   /   0.6.0", 0, true, 12);
+    btn(About, 799, 610, 133, 28, "Ajuda   /   0.6.2", 0, true, 12);
 }
 } // namespace aic
