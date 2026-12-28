@@ -8,6 +8,8 @@ static HWND hud = nullptr;
 static bool menuOpen = false, hudLarge = true;
 static int hudPress = 0;
 static float hudScale = 1;
+static HudLayout activeHud{};
+static bool haveHudLayout = false;
 static ULONGLONG introUntil = 0, demoUntil = 0, lastFrame = 0, lastPaint = 0;
 static AppProc pinned;
 static HANDLE readerProc = nullptr;
@@ -117,7 +119,7 @@ static void persistHud() {
             return;
         auto &l = m.live;
         writeLocal(stateDir / L"painel-v62.txt",
-                   to_string(l.enabled) + " " + to_string(l.overlay) + " " + to_string(l.corner));
+                   to_string(l.enabled) + " " + to_string(l.overlay) + " " + to_string(l.corner) + " " + to_string(m.centerDot));
     } catch (...) {
         status("Preferência do painel válida só nesta sessão.", true);
     }
@@ -134,6 +136,9 @@ static void initHudSettings() {
         m.live.enabled = a;
         m.live.overlay = b;
         m.live.corner = c;
+        int dot = 0;
+        if (f >> dot && (dot == 0 || dot == 1))
+            m.centerDot = dot != 0;
     }
 }
 static bool elevatedReader = false;
@@ -683,10 +688,9 @@ static void selectProcess() {
 static void paintHud(HWND hwnd) {
     PAINTSTRUCT ps{};
     auto dc = BeginPaint(hwnd, &ps);
-    RECT r{};
-    GetClientRect(hwnd, &r);
-    if (r.right > 0 && r.bottom > 0) {
-        gp::Bitmap buf(r.right, r.bottom, PixelFormat32bppPARGB);
+    if (haveHudLayout && activeHud.panelW > 0 && activeHud.panelH > 0) {
+        const auto &a = activeHud;
+        gp::Bitmap buf(a.panelW, a.panelH, PixelFormat32bppPARGB);
         {
             gp::Graphics g(&buf);
             g.Clear(color(bg));
@@ -701,19 +705,27 @@ static void paintHud(HWND hwnd) {
                 d.rate = {141, 103, 1};
                 d.phase = TraceStep::Live;
                 d.latency = "Dados de demonstração";
-                drawHud(c, d, true, true);
+                drawHud(c, d, true, true, m.centerDot);
             } else
-                drawHud(c, m.live, hudLarge, !menuOpen);
+                drawHud(c, m.live, hudLarge, !menuOpen, m.centerDot);
         }
-        gp::Graphics g(dc);
-        g.DrawImage(&buf, 0, 0, r.right, r.bottom);
+        {
+            gp::Graphics g(dc);
+            g.DrawImage(&buf, a.panelX, a.panelY, a.panelW, a.panelH);
+        }
+        if (a.dotW && a.dotH) {
+            RECT dot{a.dotX, a.dotY, a.dotX + a.dotW, a.dotY + a.dotH};
+            SetDCBrushColor(dc, RGB(0, 255, 0));
+            FillRect(dc, &dot, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
+        }
     }
     EndPaint(hwnd, &ps);
 }
 static LRESULT CALLBACK hudWindow(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     auto hitTest = [&]() {
-        return menuOpen && !m.live.preview
-                   ? hudHit(int(GET_X_LPARAM(lp) / hudScale), int(GET_Y_LPARAM(lp) / hudScale))
+        const int x = GET_X_LPARAM(lp), y = GET_Y_LPARAM(lp);
+        return menuOpen && !m.live.preview && activeHud.inPanel(x, y)
+                   ? hudHit(int((x - activeHud.panelX) / hudScale), int((y - activeHud.panelY) / hudScale))
                    : 0;
     };
     switch (msg) {
@@ -724,8 +736,10 @@ static LRESULT CALLBACK hudWindow(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
     case WM_MOUSEACTIVATE:
         return MA_NOACTIVATE;
-    case WM_NCHITTEST:
-        return menuOpen ? HTCLIENT : HTTRANSPARENT;
+    case WM_NCHITTEST: {
+        POINT pt{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
+        return menuOpen && ScreenToClient(h, &pt) && activeHud.inPanel(pt.x, pt.y) ? HTCLIENT : HTTRANSPARENT;
+    }
     case WM_MOUSEMOVE: {
         auto id = hitTest();
         if (m.live.hot != id) {
@@ -804,13 +818,33 @@ static void showOverlay() {
     bool change = style != wanted;
     if (change)
         SetWindowLongPtrW(hud, GWL_EXSTYLE, wanted);
+    const auto layout = hudLayout(x, y, w, h, pt.x, pt.y, r.right, r.bottom, m.centerDot);
+    if (!haveHudLayout || !(layout == activeHud)) {
+        HRGN region = CreateRoundRectRgn(layout.panelX, layout.panelY, layout.panelX + w + 1,
+                                         layout.panelY + h + 1, 20, 20);
+        HRGN dot = layout.dotW ? CreateRectRgn(layout.dotX, layout.dotY, layout.dotX + layout.dotW,
+                                               layout.dotY + layout.dotH) : nullptr;
+        const bool ok = region && (!layout.dotW || (dot && CombineRgn(region, region, dot, RGN_OR) != ERROR)) &&
+                        SetWindowRgn(hud, region, FALSE);
+        if (dot)
+            DeleteObject(dot);
+        if (!ok) {
+            if (region)
+                DeleteObject(region);
+            ShowWindow(hud, SW_HIDE);
+            haveHudLayout = false;
+            return;
+        }
+        activeHud = layout;
+        haveHudLayout = true;
+        lastPaint = 0;
+    }
     RECT pos{};
     GetWindowRect(hud, &pos);
-    if (change || !IsWindowVisible(hud) || pos.left != x || pos.top != y || pos.right - pos.left != w ||
-        pos.bottom - pos.top != h) {
-        SetWindowPos(hud, HWND_TOPMOST, x, y, w, h,
+    if (change || !IsWindowVisible(hud) || pos.left != layout.x || pos.top != layout.y ||
+        pos.right - pos.left != layout.w || pos.bottom - pos.top != layout.h) {
+        SetWindowPos(hud, HWND_TOPMOST, layout.x, layout.y, layout.w, layout.h,
                      SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
-        SetWindowRgn(hud, CreateRoundRectRgn(0, 0, w + 1, h + 1, 20, 20), TRUE);
         lastPaint = 0;
     }
     if (now - lastPaint >= 380) {
@@ -868,6 +902,11 @@ static void liveAction(int id) {
             introUntil = 0;
             persistHud();
             break;
+        case TrainingDot:
+            m.centerDot = !m.centerDot;
+            persistHud();
+            noteLive(m.centerDot ? "Ponto verde ligado no painel de FPS." : "Ponto verde desligado.");
+            break;
         case FoldHud:
             setMenu(false);
             introUntil = 1;
@@ -902,7 +941,7 @@ static void liveAction(int id) {
                 L"Use o painel somente onde for permitido. Deixe o AIC aberto. Inicie o PB pelo launcher "
                 L"ou escolha a janela em Processos. Prefira janela sem bordas.\n\n"
                 L"O painel aparece por 8 segundos e encolhe. Ctrl + Shift + F8 abre ou fecha os controles "
-                L"e Ctrl + Shift + F9 alterna a visibilidade. No menu, use Ctrl + Shift com F5 para FPS, "
+                L"e Ctrl + Shift + F9 alterna a visibilidade. O botão Ponto verde usa a mesma janela do painel. No menu, use Ctrl + Shift com F5 para FPS, "
                 L"F6 para energia, F7 para Wi-Fi ou F10 para ligar ou desligar o monitor de rede.\n\n"
                 L"Se solicitado, Autorizar FPS abre somente o leitor de eventos do Windows com elevação. "
                 L"Verifique o PID quando faltar leitura. Os FPS correspondem às apresentações do "

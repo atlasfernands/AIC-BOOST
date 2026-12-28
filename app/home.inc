@@ -74,5 +74,5 @@
             m.focusInGame ? "Prioridade reduzida em segundo plano." :
             m.pcFocus ? "Ativo quando o PB estiver em primeiro plano." :
             "Reduz a prioridade de tarefas de fundo na CPU e GPU.",13,m.focusPending ? orange : muted,0,1);
-        btn(TrainingDot,488,521,444,42,m.centerDot?"Desligar ponto verde":"Ligar ponto verde",m.centerDot?2:0,true,15);
+        btn(TrainingDot,488,521,444,42,m.centerDot?"Desligar ponto verde":"Ligar ponto verde",m.centerDot?2:0,m.live.enabled,15);
         text(488,567,444,24,"Centro da tela principal, independente do mapa.",13,muted,0,1);

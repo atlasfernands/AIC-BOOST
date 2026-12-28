@@ -5,7 +5,7 @@ static auto &a=m.autoMap;
 static Handle helper,game;static DWORD pid=0;
 static Index catalog;static Detector detector;static Log history;
 static Path root;static map<string,U> attempts;
-static U lastScan=0,heldAt=0;static bool ready=false,paused=false,dotChoice=false;
+static U lastScan=0,heldAt=0;static bool ready=false,paused=false;
 static string prev,heldName;static unique_ptr<Resident> held;
 static void note(vector<string>& list,string line){
  SYSTEMTIME t{};GetLocalTime(&t);char ts[22]{};
@@ -80,7 +80,6 @@ static void toggle(){
  if(!SetPropW(win,prop,reinterpret_cast<HANDLE>(ULONG_PTR(1)))){status("Falha ao iniciar o observador.",true);return;}
  if(!elevate(helper,L"--fastmap ")){RemovePropW(win,prop);return;}
  a.enabled=true;idle();a.last.clear();event("FastMap Auto ligado.");
- if(!dotChoice&&!m.centerDot)pointToggle();
  status("Leitura automática ativa. Confira o histórico e os bytes lidos.");
 }
 static void save(){

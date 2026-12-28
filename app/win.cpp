@@ -824,7 +824,7 @@ static void action(int id) {
         redraw();return;
     }
     if(id==PcFocus){focusToggle();redraw();return;}
-    if(id==TrainingDot){fm::dotChoice=true;pointToggle();redraw();return;}
+    if(id==TrainingDot){liveAction(TrainingDot);return;}
     if (id >= QuickGo && id <= QuickSize) {
         quickAction(id);
         redraw();
@@ -1068,12 +1068,12 @@ static void action(int id) {
         break;
     }
     case About:
-        alert(L"AIC Boost   •   0.7.1   /   Windows x64\n\n"
+        alert(L"AIC Boost   •   0.7.2   /   Windows x64\n\n"
               L"FastMap Auto observa as aberturas de pacotes e tenta antecipar texturas. Autorize o observador antes de abrir o PB. Mapa e fase são estimativas. O ponto verde é independente.\n\n"
               L"1. Feche o PB e o launcher. Confira a pasta, a resolução e o mapa em Início. Clique em "
               L"Acelerar e aguarde. Desfazer ajuste de vídeo recupera as opções alteradas.\n\n"
               L"2. Foco no PB reduz a prioridade do AIC, Busca, Widgets e Vincular ao Celular enquanto o jogo "
-              L"está em primeiro plano. Volta ao normal ao sair ou trocar de janela. O ponto verde fica no centro da tela principal.\n\n"
+              L"está em primeiro plano. Volta ao normal ao sair ou trocar de janela. O ponto verde fica no centro da janela do jogo quando o painel de FPS está visível.\n\n"
               L"3. Em Outras ferramentas, No jogo permite ativar a detecção. Ctrl + Shift + F8 abre o menu. "
               L"Ctrl + Shift + F9 oculta o painel. Use apenas onde permitido.\n\n"
               L"4. No PB, use um cronômetro externo. Em outros jogos, só use os atalhos e o teste A/B se o "
@@ -1111,7 +1111,7 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         }
         break;
     case WM_DISPLAYCHANGE:
-        if(m.centerDot&&!placeCenter(centerWindow,true))closePoint();
+        showOverlay();
         displayList();
         redraw();
         return 0;
@@ -1271,7 +1271,7 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         if (wp) {
             sysctrl::stop();fm::off();if(m.sys.admin)return 0;
             exiting = true;
-            closePoint();releaseFocus();stopPanel();
+            releaseFocus();stopPanel();
             stopPriority(true);
         }
         return 0;
@@ -1289,7 +1289,7 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
                                 MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING) != IDYES)
             return 0;
         exiting = true;
-        closePoint();releaseFocus();stopPanel();
+        releaseFocus();stopPanel();
         stopPriority(true);
         if (m.busy()) {
             m.progress->stop = true;
@@ -1303,7 +1303,7 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         if(m.sys.admin){PostQuitMessage(0);return 0;}
         if (!exiting) {
             exiting = true;
-            closePoint();releaseFocus();stopPanel();
+            releaseFocus();stopPanel();
         }
         unbind();
         stopPriority(true);

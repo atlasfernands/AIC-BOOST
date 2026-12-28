@@ -1,9 +1,9 @@
-PE x64 GUI 0.7.1, manifesto asInvoker, sem assinatura | out/AIC-Boost-0.7.1-Setup-x64.exe | 3277824 bytes | SHA-256 1ce7edbf0bbcc09f61ce2362f13ce9149f3d6635f848a9708e69a30ae3eb84d4
-PE x64 GUI 0.7.1, manifesto asInvoker, sem assinatura | out/AIC-Boost.exe | 2056704 bytes | SHA-256 de53e163183a2edf4584e4aeacee4b5d1ed0fdb626e289b3047d65e1d4d16e9e
-PE x64 GUI 0.7.1, manifesto asInvoker, sem assinatura | out/Desinstalar.exe | 512512 bytes | SHA-256 1c6a51579735042a289b3aa79b767fc02b5188f21a91f6e898edca2966b54c39
-OK 501 out/AIC-Boost.exe 2056704 bytes
-OK 502 out/Desinstalar.exe 512512 bytes
-OK 503 LEIA-ME.txt 2930 bytes
+PE x64 GUI 0.7.2, manifesto asInvoker, sem assinatura | out/AIC-Boost-0.7.2-Setup-x64.exe | 3280896 bytes | SHA-256 3e2856934a7ca986c2a1020b298f01677e5f5234f7a5e6a62a3c480474915b09
+PE x64 GUI 0.7.2, manifesto asInvoker, sem assinatura | out/AIC-Boost.exe | 2058752 bytes | SHA-256 83e484bac83b8bbd1f7e54be64a5400417e3d2d625c37df50953cb36ff005780
+PE x64 GUI 0.7.2, manifesto asInvoker, sem assinatura | out/Desinstalar.exe | 513024 bytes | SHA-256 2f34cfe2aaed998ccc34eb50447ae15866f227cf1e2b7562e4c702085cfe6a5d
+OK 501 out/AIC-Boost.exe 2058752 bytes
+OK 502 out/Desinstalar.exe 513024 bytes
+OK 503 LEIA-ME.txt 3034 bytes
 OK 504 AIC-Arena.html 8683 bytes
 OK 505 AIC-Voz.html 8300 bytes
 OK 506 Cadencia.html 8245 bytes

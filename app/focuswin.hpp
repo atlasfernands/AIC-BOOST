@@ -124,46 +124,4 @@ static void focusToggle(){
         status(ok?"Foco desligado. As prioridades foram restauradas.":"O Windows ainda não restaurou tudo. Tentando de novo.",!ok);
     }else status("Mantenha o AIC aberto. Ao trocar de janela, as prioridades voltam ao normal.");
 }
-static HWND centerWindow=nullptr;
-static LRESULT CALLBACK pointProc(HWND h,UINT msg,WPARAM w,LPARAM l){
-    if(msg==WM_NCHITTEST)return HTTRANSPARENT;
-    if(msg==WM_MOUSEACTIVATE)return MA_NOACTIVATE;
-    if(msg==WM_PAINT){
-        PAINTSTRUCT ps{};
-        HDC dc=BeginPaint(h,&ps);
-        RECT rc{};GetClientRect(h,&rc);
-        SetDCBrushColor(dc,RGB(0,255,0));
-        FillRect(dc,&rc,(HBRUSH)GetStockObject(DC_BRUSH));
-        EndPaint(h,&ps);
-        return 0;
-    }
-    if(msg==WM_DESTROY){m.centerDot=false;centerWindow=nullptr;return 0;}
-    return DefWindowProcW(h,msg,w,l);
-}
-static bool placeCenter(HWND h,bool show){
-    int w=GetSystemMetrics(SM_CXSCREEN),height=GetSystemMetrics(SM_CYSCREEN);
-    int dw=(w&1)?1:2,dh=(height&1)?1:2;
-    return h&&w>dw&&height>dh&&SetWindowPos(h,HWND_TOPMOST,(w-dw)/2,(height-dh)/2,dw,dh,
-       SWP_NOACTIVATE|SWP_NOOWNERZORDER|(show?SWP_SHOWWINDOW:0));
-}
-static void closePoint(){
-    m.centerDot=false;
-    if(centerWindow)DestroyWindow(centerWindow);
-}
-static void pointToggle(){
-    if(m.centerDot){closePoint();status("Ponto central desligado.");return;}
-    auto instance=GetModuleHandleW(nullptr);
-    WNDCLASSW wc{};wc.lpfnWndProc=pointProc;wc.hInstance=instance;wc.lpszClassName=L"AIC_Centro_071";
-    if(!RegisterClassW(&wc)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS){
-        status("Não foi possível criar o ponto verde.",true);return;
-    }
-    centerWindow=CreateWindowExW(WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW|
-        WS_EX_TOPMOST,wc.lpszClassName,L"",WS_POPUP,0,0,2,2,nullptr,nullptr,instance,nullptr);
-    if(!centerWindow||!SetLayeredWindowAttributes(centerWindow,0,255,LWA_ALPHA)||
-       !placeCenter(centerWindow,true)){
-        closePoint();status("Ponto verde indisponível.",true);return;
-    }
-    m.centerDot=true;
-    status("Ponto no centro da tela principal.");
-}
 } // namespace aic

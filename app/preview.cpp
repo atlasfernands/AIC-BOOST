@@ -179,13 +179,24 @@ int main() {
         if(i==19&&!active(SysLevel))return 13;
         if(i==20&&(active(SysLevel)||active(SysAdmin)||!active(SysToggle)||!active(SysLog)))return 14;
         if (i == 14) {
+            auto off = hudLayout(-1908, 12, 258, 60, -1920, 0, 1920, 1080, false);
+            auto left = hudLayout(-1908, 12, 258, 60, -1920, 0, 1920, 1080, true);
+            auto right = hudLayout(1610, 710, 290, 52, 0, 0, 1919, 1079, true);
+            if (off.w != 258 || off.h != 60 || off.dotW ||
+                left.x + left.dotX != -961 || left.y + left.dotY != 539 ||
+                left.dotW != 2 || left.dotH != 2 || left.inPanel(left.dotX, left.dotY) ||
+                right.x + right.dotX != 959 || right.y + right.dotY != 539 ||
+                right.panelX != 651 || right.dotW != 1 || right.dotH != 1 ||
+                right.inPanel(right.dotX, right.dotY) || !right.inPanel(right.panelX, right.panelY))
+                return 15;
             SVG hud("menu.svg");
-            drawHud(hud, m.live, true, false);
+            drawHud(hud, m.live, true, false, true);
             SVG mini("mini.svg");
             drawHud(mini, m.live, false, true);
             if (hudHit(52, 134) != TempBoost || hudHit(205, 141) != WifiMode || hudHit(18, 181) != Reader ||
                 hudHit(210, 191) != ProbeLive || hudHit(29, 251) != Corner || hudHit(212, 264) != Overlay ||
-                hudHit(311, 21) != FoldHud || hudHit(170, 170) != 0)
+                hudHit(311, 21) != FoldHud || hudHit(170, 170) != 0 ||
+                hudHit(44, 299) != TrainingDot || hudHit(168, 299) != 0)
                 return 8;
         }
         for (auto &a : m.hits)

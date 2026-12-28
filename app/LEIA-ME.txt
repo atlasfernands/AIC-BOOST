@@ -1,7 +1,7 @@
-AIC Boost 0.7.1   |   Windows x64   |   Laboratório
+AIC Boost 0.7.2   |   Windows x64   |   Laboratório
 
 FASTMAP AUTO
-1. Feche as outras versões do Boost. Abra AIC Boost 0.7.1 pelo menu Iniciar.
+1. Feche as outras versões do Boost. Abra AIC Boost 0.7.2 pelo menu Iniciar.
 2. Clique em Ativar FastMap Auto. Confirme a solicitação do Windows na mesma conta. O observador elevado acompanha eventos de abertura de pacotes pelo Point Blank. Ele termina ao desligar a função ou fechar o Boost.
 3. Antes de abrir o PB, use Testar RAM se quiser conferir a fixação de 1 MiB no Boost. Abra o jogo pelo launcher oficial e mantenha o Boost aberto.
 4. Histórico mostra os últimos eventos. Salvar CSV exporta os dados locais em %LOCALAPPDATA%\AIC\Boost. Para medir o tempo de entrada, use um cronômetro e repita o mesmo mapa com e sem o Auto.
@@ -11,7 +11,7 @@ O Boost procura cenas e texturas .i3Pack em Pack, na pasta do executável do jog
 Lobby e partida são estimativas. Uma prévia pode não corresponder à partida escolhida. Sem sinal suficiente o app aguarda. O Auto não altera vídeo, janela, memória do jogo, temporizadores ou limite de FPS. O teste de RAM não comprova aceleração no jogo. O PB pode já ter lido os arquivos. Uma leitura concorrente pode piorar o carregamento. Desligue a função se isso ocorrer.
 
 PONTO VERDE
-Ativado com o Auto se você ainda não escolheu a opção. Ligue ou desligue na tela inicial, mesmo sem mapa detectado. É uma janela externa no centro da tela principal, com até 2 × 2 pixels. Pode não aparecer em tela cheia exclusiva. Use somente onde permitido.
+No jogo, Ctrl + Shift + F8 abre os controles do contador de FPS. Clique em Ligar ponto verde. Também disponível na aba No jogo e na tela inicial. O ponto usa a mesma janela do contador e acompanha o centro da janela do jogo. Se o contador não aparecer em tela cheia exclusiva, o ponto também pode não aparecer; prefira janela sem bordas. Use somente onde permitido.
 
 MODO MANUAL
 Desligue o Auto. Com o PB e o launcher fechados, confira a pasta, o mapa e a resolução. Acelerar pode alterar o perfil de vídeo. Para reverter, use Desfazer ajuste de vídeo antes de desinstalar.
@@ -20,4 +20,4 @@ SISTEMA
 Opcional. Escolha o Point Blank, a janela ativa ou um aplicativo da sua sessão. Clique em Ativar sessão. O Boost tenta mudar uma prioridade normal para acima do normal. Para um aplicativo selecionado também pode reduzir a prioridade. O plano Alto desempenho é opcional e só é solicitado na tomada. Pode aumentar consumo e temperatura. Use Restaurar e parar antes de fechar. Encerramentos forçados podem impedir a restauração. O modo administrador solicita autorização separada. O Boost não instala serviço permanente e não inclui uma nova VPN. A integração com a VPN anterior requer que ela já esteja instalada.
 
 REMOÇÃO
-Feche o Boost e seus painéis. Em Configurações do Windows, Aplicativos, selecione AIC Boost 0.7.1 e Desinstalar. Reinicie para concluir a limpeza. As versões anteriores e os perfis locais permanecem.
+Feche o Boost e seus painéis. Em Configurações do Windows, Aplicativos, selecione AIC Boost 0.7.2 e Desinstalar. Reinicie para concluir a limpeza. As versões anteriores e os perfis locais permanecem.

@@ -201,8 +201,28 @@ inline string cornerLabel(unsigned p) {
                                  "Inferior esquerdo"};
     return loc[p % 4];
 }
-constexpr int hudW = 340, hudH = 290, miniW = 258, miniH = 60;
+constexpr int hudW = 340, hudH = 332, miniW = 258, miniH = 60;
+struct HudLayout {
+    int x, y, w, h, panelX, panelY, panelW, panelH, dotX, dotY, dotW, dotH;
+    bool operator==(const HudLayout &o) const {
+        return x == o.x && y == o.y && w == o.w && h == o.h &&
+               panelX == o.panelX && panelY == o.panelY && panelW == o.panelW && panelH == o.panelH &&
+               dotX == o.dotX && dotY == o.dotY && dotW == o.dotW && dotH == o.dotH;
+    }
+    bool inPanel(int px, int py) const {
+        return px >= panelX && py >= panelY && px < panelX + panelW && py < panelY + panelH;
+    }
+};
+inline HudLayout hudLayout(int x, int y, int w, int h, int gx, int gy, int gw, int gh, bool dot) {
+    const int dw = dot ? 2 - (gw & 1) : 0, dh = dot ? 2 - (gh & 1) : 0;
+    const int dx = dot ? gx + (gw - dw) / 2 : x, dy = dot ? gy + (gh - dh) / 2 : y;
+    const int left = min(x, dx), top = min(y, dy);
+    return {left, top, max(x + w, dx + dw) - left, max(y + h, dy + dh) - top,
+            x - left, y - top, w, h, dx - left, dy - top, dw, dh};
+}
 inline int hudHit(int x, int y) {
+    if (x >= 14 && x < 166 && y >= 282 && y < 318)
+        return TrainingDot;
     if (x >= 294 && x < 330 && y >= 8 && y < 40)
         return FoldHud;
     if (y >= 125 && y < 162 && x >= 14 && x < 326 && (x < 166 || x >= 174))
@@ -213,7 +233,7 @@ inline int hudHit(int x, int y) {
         return x < 166 ? Corner : Overlay;
     return 0;
 }
-template <class C> void drawHud(C &c, const LiveData &l, bool full, bool locked) {
+template <class C> void drawHud(C &c, const LiveData &l, bool full, bool locked, bool dotEnabled = false) {
     const bool got = l.rate.fps > 0;
     const string rate = got ? num(l.rate.fps, 0) + " FPS" : "— FPS";
     const string ms = got                                ? num(1000 / l.rate.fps, 2) + " ms"
@@ -266,6 +286,7 @@ template <class C> void drawHud(C &c, const LiveData &l, bool full, bool locked)
         12, l.notice.empty() ? muted : orange, 1);
     button(Corner, 14, 240, "Mudar canto");
     button(Overlay, 174, 240, "Ocultar painel");
+    button(TrainingDot, 14, 282, dotEnabled ? "Desligar ponto verde" : "Ligar ponto verde", dotEnabled);
 }
 template <class C> void draw(C &c, Model &m) {
     m.hits.clear();
@@ -487,7 +508,8 @@ template <class C> void draw(C &c, Model &m) {
             on || l.wifi);
         btn(ProbeLive, 623, 494, 287, 40, l.watching ? "Parar monitor de rede" : "Monitorar rede",
             l.watching ? 2 : 0, on);
-        text(48, 543, 864, 26,
+        btn(TrainingDot, 48, 541, 226, 31, m.centerDot ? "Desligar ponto verde" : "Ligar ponto verde", m.centerDot ? 2 : 0, l.enabled);
+        text(290, 543, 620, 26,
              l.notice.empty() ? "Aparece sobre o jogo em foco. Prefira janela sem bordas." : l.notice, 14,
              l.notice.empty() ? muted : fg);
     } else if (m.tab == Presets) {

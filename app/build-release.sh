@@ -14,5 +14,5 @@ fi
 "$RC" -i remove.rc -O coff -o out/remove.o
 "$CXX" "${opts[@]}" -DREMOVE_APP setup.cpp out/remove.o -o out/Desinstalar.exe "${libs[@]}"
 "$RC" -i setup.rc -O coff -o out/setup.o
-"$CXX" "${opts[@]}" setup.cpp out/setup.o -o out/AIC-Boost-0.7.1-Setup-x64.exe "${libs[@]}"
+"$CXX" "${opts[@]}" setup.cpp out/setup.o -o out/AIC-Boost-0.7.2-Setup-x64.exe "${libs[@]}"
 sha256sum out/*.exe

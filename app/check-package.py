@@ -32,12 +32,12 @@ def verify(path):
     assert len(names)==2 and names not in res
     res[names]=b[start:start+size]
  visit(base,())
- assert (14,101) in res and (16,1) in res and "0.7.1.0".encode("utf-16le") in res[16,1]
+ assert (14,101) in res and (16,1) in res and "0.7.2.0".encode("utf-16le") in res[16,1]
  assert b'asInvoker' in res[24,1] and b'uiAccess="false"' in res[24,1]
  assert num(opt+144)==0 and num(opt+148)==0
- print("PE x64 GUI 0.7.1, manifesto asInvoker, sem assinatura |",path,"|",len(b),"bytes | SHA-256",hashlib.sha256(b).hexdigest())
+ print("PE x64 GUI 0.7.2, manifesto asInvoker, sem assinatura |",path,"|",len(b),"bytes | SHA-256",hashlib.sha256(b).hexdigest())
  return res
-setup=verify('out/AIC-Boost-0.7.1-Setup-x64.exe')
+setup=verify('out/AIC-Boost-0.7.2-Setup-x64.exe')
 files=['out/AIC-Boost.exe','out/Desinstalar.exe','LEIA-ME.txt','AIC-Arena.html','AIC-Voz.html','Cadencia.html','LOADINGMAP-Laboratorio.html','Avisos/MinGW-w64.txt','Avisos/LLVM.txt']
 for f in files[:2]:verify(f)
 assert {n for t,n in setup if t==10}==set(range(501,510))
