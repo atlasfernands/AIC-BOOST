@@ -1,4 +1,5 @@
 #pragma once
+#include "fastauto.hpp"
 #include "fastmap.hpp"
 #include "engine.hpp"
 #include "network.hpp"
@@ -123,6 +124,7 @@ inline string sizeText(U n) {
 }
 inline string secs(double s) { return s < .01 ? num(s * 1000, 1) + " ms" : num(s, 2) + " s"; }
 struct Model {
+    fm::Status autoMap;fm::Sys sys;
     struct Quick {
         Path root;
         string map = "NPort", resolution, videoText, last, blocker;
